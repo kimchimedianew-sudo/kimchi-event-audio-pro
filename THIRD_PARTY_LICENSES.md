@@ -1,6 +1,6 @@
 # Giấy phép phần mềm bên thứ ba — KIMCHI EVENT AUDIO PRO
 
-Tệp này được sinh tự động bởi `scripts/gen-licenses.mjs`. Không chứa bản nhạc có bản quyền nào.
+Tệp này được sinh tự động bởi `scripts/gen-licenses.mjs`. Nhạc mặc định trong resources/library do KIMCHI MEDIA cung cấp; quyền sử dụng/phân phối thuộc KIMCHI MEDIA.
 
 ## Tóm tắt
 
@@ -10,6 +10,7 @@ Tệp này được sinh tự động bởi `scripts/gen-licenses.mjs`. Không c
 | FFmpeg (bản LGPL, tiến trình riêng) | xem resources/ffmpeg/SOURCE.txt | LGPL-2.1-or-later |
 | LAME (libmp3lame, chỉ trên macOS, liên kết tĩnh vào FFmpeg) | 3.100 | LGPL-2.0-or-later |
 | Hiệu ứng âm thanh tích hợp (resources/sfx) | — | CC0 (tự tổng hợp bởi scripts/gen-sfx.mjs) |
+| Nhạc mặc định (resources/library, 10 bài Cổ điển) | — | Do KIMCHI MEDIA cung cấp và chịu trách nhiệm về quyền phân phối |
 | @dnd-kit/accessibility | 3.1.1 | MIT |
 | @dnd-kit/core | 6.3.1 | MIT |
 | @dnd-kit/sortable | 10.0.0 | MIT |

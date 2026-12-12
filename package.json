@@ -1,6 +1,6 @@
 {
   "name": "kimchi-event-audio-pro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KIMCHI EVENT AUDIO PRO – phần mềm phát nhạc & điều phối âm thanh sự kiện",
   "main": "dist/main/main.js",
   "scripts": {
@@ -15,7 +15,8 @@
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
     "dist": "node scripts/build.mjs --prod && electron-builder",
     "dist:linux": "node scripts/build.mjs --prod && electron-builder --linux AppImage",
-    "gen:licenses": "node scripts/gen-licenses.mjs"
+    "gen:licenses": "node scripts/gen-licenses.mjs",
+    "lib:build": "node scripts/build-library.mjs"
   },
   "author": {
     "name": "KIMCHI MEDIA"
@@ -71,6 +72,15 @@
       {
         "from": "resources/sfx",
         "to": "sfx"
+      },
+      {
+        "from": "resources/library",
+        "to": "library",
+        "filter": [
+          "library.json",
+          "classic/**",
+          "modern/**"
+        ]
       },
       {
         "from": "resources/ffmpeg/${os}-${arch}",

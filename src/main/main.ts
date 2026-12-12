@@ -72,6 +72,15 @@ async function main() {
 
   configureFfmpeg({ override: settings.ffmpegPath, resourcesDir });
 
+  // built-in music library + bundled sound effects (also re-links paths if the app was moved or reinstalled)
+  try {
+    const r = store.syncResources(resourcesDir);
+    log('library sync', r);
+  } catch (e) {
+    log('library sync failed', e);
+  }
+  void store.ensureHashes().catch((e) => log('hashing failed', e));
+
   // crash detection: flag is set while running and cleared on a clean exit
   const restoredMarker = path.join(dataDir, '.restored');
   const lastSessionCrashed = store.getMeta('running') === '1' && !fs.existsSync(restoredMarker);
@@ -103,6 +112,7 @@ async function main() {
     media: [{ name: 'Âm thanh / Video', extensions: [...AUDIO_EXT, ...VIDEO_EXT] }],
     sheet: [{ name: 'Excel / CSV', extensions: ['xlsx', 'csv'] }],
     package: [{ name: 'Gói dự án Kimchi', extensions: ['keapack'] }],
+    libpack: [{ name: 'Gói thư viện nhạc Kimchi', extensions: ['kealib'] }],
     backup: [{ name: 'Sao lưu', extensions: ['sqlite'] }],
     any: [],
   };

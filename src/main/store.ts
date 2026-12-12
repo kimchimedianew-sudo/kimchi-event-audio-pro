@@ -1,13 +1,39 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import type { SqlValue } from 'sql.js';
 import type { Db } from './db';
 import type {
-  Category, Cue, FileVersion, HistoryEntry, Pad, Project, Settings, SoundboardPage, StyleGroup, Track,
+  Category, Cue, FileVersion, HistoryEntry, MusicTemplate, Pad, Project, Settings, SoundboardPage, StyleGroup, TemplateItem, Track,
 } from '../shared/types';
 import {
-  BUILTIN_SFX, DEFAULT_CATEGORIES, DEFAULT_SETTINGS, PAD_COLORS, PAD_GROUPS, needsConversion,
+  BUILTIN_SFX, CATEGORY_DEFS, DEFAULT_SETTINGS, PAD_COLORS, PAD_GROUPS, RETIRED_CATEGORIES, V1_CATEGORY_NAMES, needsConversion,
 } from '../shared/defaults';
+
+/** Built-in library manifest shipped in resources/library/library.json (see scripts/build-library.mjs). */
+export interface BuiltinManifest {
+  format: 'kea-builtin-library';
+  version: number;
+  tracks: {
+    uid: string; file: string; original_name: string; title: string; group: StyleGroup; categories: string[];
+    sha256: string; size: number; duration: number;
+  }[];
+  templates: { key: string; name: string; items: string[] }[];
+}
+
+/** Version of CATEGORY_DEFS applied to the database; bump when the default category list changes. */
+const CATEGORY_DEFS_VERSION = '2';
+
+export function newUid(prefix = 'user') {
+  return `${prefix}-${crypto.randomBytes(10).toString('hex')}`;
+}
+
+export function hashFile(p: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const h = crypto.createHash('sha256');
+    fs.createReadStream(p).on('data', (d) => h.update(d)).on('end', () => resolve(h.digest('hex'))).on('error', reject);
+  });
+}
 
 export interface StoreDirs {
   dataDir: string;
@@ -21,12 +47,13 @@ export interface StoreDirs {
 const CUE_COLS = [
   'project_id', 'sort', 'title', 'performer', 'cue_type', 'file_path', 'source_path', 'original_name', 'duration',
   'volume', 'start_at', 'end_at', 'fade_in', 'fade_out', 'loop', 'after_end', 'status', 'tech_note', 'director_note',
-  'color', 'deck', 'cue_points', 'needs_conversion',
+  'color', 'deck', 'cue_points', 'needs_conversion', 'track_uid',
 ] as const;
 const TRACK_COLS = [
   'title', 'artist', 'file_path', 'original_path', 'original_name', 'duration', 'style_group', 'sub_style', 'country',
-  'mood', 'bpm', 'license_note', 'notes',
+  'mood', 'bpm', 'license_note', 'notes', 'favorite', 'sort',
 ] as const;
+const TRACK_INSERT_COLS = [...TRACK_COLS, 'uid', 'source', 'hash'] as const;
 const PROJECT_COLS = ['name', 'client', 'event_date', 'venue', 'tech_lead', 'notes'] as const;
 const PAD_COLS = ['label', 'color', 'file_path', 'hotkey', 'volume', 'mode', 'overlap', 'duck'] as const;
 
@@ -53,6 +80,141 @@ export class Store {
   constructor(public db: Db, public dirs: StoreDirs) {
     for (const d of [dirs.mediaDir, dirs.tmpDir, dirs.cacheDir, dirs.backupDir]) fs.mkdirSync(d, { recursive: true });
     this.seed();
+    this.upgradeCategories();
+  }
+
+  /**
+   * Brings the category list of a database created by an older version up to CATEGORY_DEFS, once.
+   * Existing categories are matched by name (and renamed only if the user never renamed them); nothing the user
+   * created or filled with tracks is removed.
+   */
+  private upgradeCategories() {
+    if (this.getMeta('categoryDefs') === CATEGORY_DEFS_VERSION) return;
+    this.db.tx(() => {
+      const cats = this.db.all<Category>('SELECT * FROM categories ORDER BY sort, id');
+      const used = (id: number) => this.db.get<{ n: number }>('SELECT COUNT(*) n FROM track_categories WHERE category_id=?', [id])!.n > 0;
+      // a 1.0 default category: builtin, no key; its original name is known from its row id (seeded in order)
+      const v1Name = (c: Category) => (c.builtin && !c.key && c.id >= 1 && c.id <= V1_CATEGORY_NAMES.length ? V1_CATEGORY_NAMES[c.id - 1] : null);
+      for (const c of cats) {
+        const orig = v1Name(c);
+        if (orig && RETIRED_CATEGORIES.includes(orig) && c.name_vi === orig && !used(c.id)) this.db.run('DELETE FROM categories WHERE id=?', [c.id]);
+      }
+      let sort = 0;
+      for (const d of CATEGORY_DEFS) {
+        const names = [d.vi, ...(d.legacy ?? [])];
+        const existing =
+          this.db.get<Category>('SELECT * FROM categories WHERE key=?', [d.key]) ??
+          this.db.all<Category>('SELECT * FROM categories WHERE key IS NULL ORDER BY id').find((c) => {
+            const orig = v1Name(c);
+            return orig ? names.includes(orig) : c.name_vi === d.vi;
+          });
+        if (existing) {
+          const orig = v1Name(existing);
+          const userRenamed = orig ? existing.name_vi !== orig : false;
+          this.db.run('UPDATE categories SET key=?, sort=? WHERE id=?', [d.key, sort, existing.id]);
+          if (!userRenamed && existing.name_vi !== d.vi) this.db.run('UPDATE categories SET name_vi=?, name_en=? WHERE id=?', [d.vi, d.en, existing.id]);
+        } else {
+          this.db.run('INSERT INTO categories(name_vi,name_en,sort,builtin,key) VALUES(?,?,?,1,?)', [d.vi, d.en, sort, d.key]);
+        }
+        sort++;
+      }
+      // user-created categories keep their relative order after the defaults
+      for (const c of this.db.all<Category>('SELECT * FROM categories WHERE key IS NULL ORDER BY sort, id')) {
+        this.db.run('UPDATE categories SET sort=? WHERE id=?', [sort++, c.id]);
+      }
+      this.setMeta('categoryDefs', CATEGORY_DEFS_VERSION);
+    });
+  }
+
+  categoryByKey(key: string): Category | null {
+    return this.db.get<Category>('SELECT * FROM categories WHERE key=?', [key]) ?? null;
+  }
+
+  /**
+   * Called on every start with the folder that holds the bundled resources (sfx, library).
+   * 1. If the app was moved or reinstalled elsewhere, re-points stored paths of bundled files to the new folder.
+   * 2. Adds built-in library tracks and templates that this database does not have yet. Never changes a track the
+   *    user already has (title, categories, group stay as the user set them) and never re-adds one the user removed.
+   */
+  syncResources(resourcesDir: string): { added: number; relocated: boolean } {
+    const res = path.resolve(resourcesDir);
+    const prev = this.getMeta('resourcesDir');
+    let relocated = false;
+    if (prev && path.resolve(prev) !== res) {
+      relocated = this.relocatePrefix(path.resolve(prev), res) > 0;
+    }
+    this.setMeta('resourcesDir', res);
+    let added = 0;
+    const libDir = path.join(res, 'library');
+    const mf = path.join(libDir, 'library.json');
+    if (fs.existsSync(mf)) {
+      const m = JSON.parse(fs.readFileSync(mf, 'utf8')) as BuiltinManifest;
+      added = this.applyBuiltinManifest(m, libDir);
+    }
+    return { added, relocated };
+  }
+
+  private relocatePrefix(oldDir: string, newDir: string): number {
+    let n = 0;
+    const like = oldDir.replace(/[\\%_]/g, (ch) => '\\' + ch) + '%';
+    this.db.tx(() => {
+      for (const [table, col] of [['tracks', 'file_path'], ['cues', 'file_path'], ['sb_pads', 'file_path'], ['file_versions', 'path']] as const) {
+        const rows = this.db.all<{ id: number; p: string }>(`SELECT id, ${col} p FROM ${table} WHERE ${col} LIKE ? ESCAPE '\\'`, [like]);
+        for (const r of rows) {
+          const rel = path.relative(oldDir, r.p);
+          if (rel.startsWith('..') || path.isAbsolute(rel)) continue;
+          this.db.run(`UPDATE ${table} SET ${col}=? WHERE id=?`, [path.join(newDir, rel), r.id]);
+          n++;
+        }
+      }
+    });
+    return n;
+  }
+
+  applyBuiltinManifest(m: BuiltinManifest, libDir: string): number {
+    if (m.format !== 'kea-builtin-library') return 0;
+    let removed: string[] = [];
+    try {
+      removed = JSON.parse(this.getMeta('builtinRemoved') ?? '[]');
+    } catch {
+      removed = [];
+    }
+    let added = 0;
+    this.db.tx(() => {
+      for (const t of m.tracks) {
+        const file = path.join(libDir, t.file);
+        const ex = this.db.get<{ id: number; file_path: string }>('SELECT id, file_path FROM tracks WHERE uid=?', [t.uid]);
+        if (ex) {
+          if (ex.file_path !== file && fs.existsSync(file)) {
+            // bundled file found at a new location: keep projects pointing to the same audio
+            for (const [table, col] of [['tracks', 'file_path'], ['cues', 'file_path'], ['sb_pads', 'file_path']] as const) {
+              this.db.run(`UPDATE ${table} SET ${col}=? WHERE ${col}=?`, [file, ex.file_path]);
+            }
+          }
+          continue;
+        }
+        if (removed.includes(t.uid)) continue;
+        const catIds = t.categories.map((k) => this.categoryByKey(k)?.id).filter((x): x is number => !!x);
+        this.insertTrack({
+          uid: t.uid, source: 'builtin', title: t.title, file_path: file, original_name: t.original_name, original_path: '',
+          duration: t.duration, style_group: t.group, hash: t.sha256, license_note: 'Thư viện mặc định KIMCHI MEDIA',
+        }, catIds);
+        added++;
+      }
+      let seeded: string[] = [];
+      try {
+        seeded = JSON.parse(this.getMeta('builtinTemplates') ?? '[]');
+      } catch {
+        seeded = [];
+      }
+      for (const tp of m.templates ?? []) {
+        if (seeded.includes(tp.key)) continue;
+        this.createTemplate(tp.name, tp.items.map((uid) => ({ track_uid: uid })), tp.key);
+        seeded.push(tp.key);
+      }
+      this.setMeta('builtinTemplates', JSON.stringify(seeded));
+    });
+    return added;
   }
 
   // ---------------------------------------------------------------- seed
@@ -62,9 +224,10 @@ export class Store {
     if (seeded) return;
     this.db.tx(() => {
       if (c === 0) {
-        DEFAULT_CATEGORIES.forEach(([vi, en], i) =>
-          this.db.run('INSERT INTO categories(name_vi,name_en,sort,builtin) VALUES(?,?,?,1)', [vi, en, i]),
+        CATEGORY_DEFS.forEach((d, i) =>
+          this.db.run('INSERT INTO categories(name_vi,name_en,sort,builtin,key) VALUES(?,?,?,1,?)', [d.vi, d.en, i, d.key]),
         );
+        this.setMeta('categoryDefs', CATEGORY_DEFS_VERSION);
       }
       const page = this.db.run('INSERT INTO sb_pages(name,project_id,sort) VALUES(?,NULL,0)', ['Hiệu ứng chung']).lastId;
       const padIds: Record<string, number> = {};
@@ -167,7 +330,7 @@ export class Store {
 
   // ---------------------------------------------------------------- tracks
   listTracks(): Track[] {
-    const rows = this.db.all<Track>('SELECT * FROM tracks ORDER BY title COLLATE NOCASE');
+    const rows = this.db.all<Track>('SELECT * FROM tracks ORDER BY sort, id');
     const links = this.db.all<{ track_id: number; category_id: number }>('SELECT * FROM track_categories');
     const map = new Map<number, number[]>();
     for (const l of links) (map.get(l.track_id) ?? map.set(l.track_id, []).get(l.track_id)!).push(l.category_id);
@@ -184,12 +347,40 @@ export class Store {
       file_missing: !fs.existsSync(r.file_path),
     }));
   }
+  getTrackByUid(uid: string): Track | null {
+    return this.listTracksWhere('uid=?', [uid])[0] ?? null;
+  }
+  /** A library track whose audio has this SHA-256 (duplicate detection). */
+  findTrackByHash(hash: string): Track | null {
+    return hash ? this.listTracksWhere('hash=? ORDER BY id LIMIT 1', [hash])[0] ?? null : null;
+  }
+  /** Fills in missing SHA-256 values (tracks imported by older versions). */
+  async ensureHashes(): Promise<void> {
+    const rows = this.db.all<{ id: number; file_path: string }>("SELECT id, file_path FROM tracks WHERE hash=''");
+    for (const r of rows) {
+      if (!fs.existsSync(r.file_path)) continue;
+      try {
+        const h = await hashFile(r.file_path);
+        this.db.run('UPDATE tracks SET hash=? WHERE id=?', [h, r.id]);
+      } catch {
+        /* unreadable: leave empty */
+      }
+    }
+  }
+  reorderTracks(ids: number[]) {
+    this.db.tx(() => ids.forEach((id, i) => this.db.run('UPDATE tracks SET sort=? WHERE id=?', [i, id])));
+  }
   insertTrack(t: Partial<Track> & { file_path: string; title: string }, categoryIds: number[]): Track {
     return this.db.tx(() => {
-      const cols = TRACK_COLS.filter((c) => (t as any)[c] !== undefined);
+      const row: any = {
+        uid: newUid(), source: 'user', hash: '',
+        sort: this.db.get<{ m: number }>('SELECT COALESCE(MAX(sort),0)+1 m FROM tracks')!.m,
+        ...t,
+      };
+      const cols = TRACK_INSERT_COLS.filter((c) => row[c] !== undefined);
       const id = this.db.run(
         `INSERT INTO tracks(${cols.join(',')}) VALUES(${cols.map(() => '?').join(',')})`,
-        cols.map((c) => (t as any)[c] as SqlValue),
+        cols.map((c) => row[c] as SqlValue),
       ).lastId;
       for (const cid of categoryIds) this.db.run('INSERT OR IGNORE INTO track_categories VALUES(?,?)', [id, cid]);
       return this.getTrack(id)!;
@@ -208,9 +399,26 @@ export class Store {
     });
     return this.getTrack(id)!;
   }
+  /**
+   * Removes tracks from the library. Projects that already use a track keep their own copy of the settings and keep
+   * playing the same file. A removed built-in track is remembered so that updates do not bring it back.
+   */
   deleteTracks(ids: number[], deleteFiles: boolean) {
-    const files = ids.map((id) => this.getTrack(id)?.file_path).filter(Boolean) as string[];
-    this.db.tx(() => ids.forEach((id) => this.db.run('DELETE FROM tracks WHERE id=?', [id])));
+    const tracks = ids.map((id) => this.getTrack(id)).filter(Boolean) as Track[];
+    const files = tracks.map((t) => t.file_path);
+    const builtinUids = tracks.filter((t) => t.source === 'builtin').map((t) => t.uid);
+    this.db.tx(() => {
+      ids.forEach((id) => this.db.run('DELETE FROM tracks WHERE id=?', [id]));
+      if (builtinUids.length) {
+        let removed: string[] = [];
+        try {
+          removed = JSON.parse(this.getMeta('builtinRemoved') ?? '[]');
+        } catch {
+          removed = [];
+        }
+        this.setMeta('builtinRemoved', JSON.stringify([...new Set([...removed, ...builtinUids])]));
+      }
+    });
     if (deleteFiles) {
       for (const f of files) if (this.isInMediaDir(f) && this.isFileUnreferenced(f)) fs.rmSync(f, { force: true });
     }
@@ -304,7 +512,7 @@ export class Store {
       const row: any = {
         title: '', performer: '', cue_type: '', file_path: '', source_path: '', original_name: '', duration: 0, volume: 1,
         start_at: 0, end_at: null, fade_in: 0, fade_out: 0, loop: 0, after_end: 'stop', status: 'ready', tech_note: '',
-        director_note: '', color: '', deck: 'A', needs_conversion: 0, ...c, sort,
+        director_note: '', color: '', deck: 'A', needs_conversion: 0, track_uid: null, ...c, sort,
         cue_points: JSON.stringify(c.cue_points ?? []),
       };
       const id = this.db.run(
@@ -404,6 +612,72 @@ export class Store {
     const keys = pick(patch, PAD_COLS);
     if (keys.length) this.db.run(`UPDATE sb_pads SET ${keys.map((k) => `${k}=?`).join(',')} WHERE id=?`, [...keys.map((k) => (patch as any)[k] as SqlValue), id]);
     return this.getPad(id)!;
+  }
+
+  // ---------------------------------------------------------------- music templates (bộ nhạc mẫu)
+  listTemplates(): MusicTemplate[] {
+    const tps = this.db.all<Omit<MusicTemplate, 'items'>>('SELECT id,name,key,sort FROM templates ORDER BY sort, id');
+    return tps.map((tp) => ({ ...tp, items: this.db.all<TemplateItem>('SELECT * FROM template_items WHERE template_id=? ORDER BY sort, id', [tp.id]) }));
+  }
+  getTemplate(id: number): MusicTemplate | null {
+    return this.listTemplates().find((x) => x.id === id) ?? null;
+  }
+  createTemplate(name: string, items: Partial<TemplateItem>[], key: string | null = null): MusicTemplate {
+    return this.db.tx(() => {
+      const sort = this.db.get<{ m: number }>('SELECT COALESCE(MAX(sort),0)+1 m FROM templates')!.m;
+      const id = this.db.run('INSERT INTO templates(name,key,sort) VALUES(?,?,?)', [name.trim() || 'Bộ nhạc mẫu', key, sort]).lastId;
+      this.setTemplateItems(id, items);
+      return this.getTemplate(id)!;
+    });
+  }
+  renameTemplate(id: number, name: string) {
+    this.db.run('UPDATE templates SET name=? WHERE id=?', [name.trim() || 'Bộ nhạc mẫu', id]);
+  }
+  setTemplateItems(id: number, items: Partial<TemplateItem>[]) {
+    this.db.tx(() => {
+      this.db.run('DELETE FROM template_items WHERE template_id=?', [id]);
+      items.forEach((it, i) => this.db.run(
+        'INSERT INTO template_items(template_id,sort,track_uid,title,cue_type,tech_note) VALUES(?,?,?,?,?,?)',
+        [id, i, it.track_uid ?? null, it.title ?? '', it.cue_type ?? '', it.tech_note ?? ''],
+      ));
+    });
+  }
+  deleteTemplate(id: number) {
+    this.db.run('DELETE FROM templates WHERE id=?', [id]);
+  }
+  /** Saves a project's running order as a template: library tracks by their stable id, other rows as placeholders. */
+  templateFromProject(projectId: number, name: string): MusicTemplate {
+    const items = this.listCues(projectId).map((c) => {
+      const tr = c.track_uid ? this.getTrackByUid(c.track_uid) : null;
+      return tr
+        ? { track_uid: tr.uid, title: c.title !== tr.title ? c.title : '', cue_type: c.cue_type, tech_note: c.tech_note }
+        : { track_uid: null, title: c.title, cue_type: c.cue_type, tech_note: c.tech_note };
+    });
+    return this.createTemplate(name, items);
+  }
+  /** Adds a template's rows to a project. Missing library tracks become placeholder rows with a note (never an error). */
+  applyTemplate(projectId: number, templateId: number, afterCueId: number | null): Cue[] {
+    const tp = this.getTemplate(templateId);
+    if (!tp) throw new Error('Không tìm thấy bộ nhạc mẫu');
+    return this.db.tx(() => {
+      const out: Cue[] = [];
+      let after = afterCueId;
+      for (const it of tp.items) {
+        const tr = it.track_uid ? this.getTrackByUid(it.track_uid) : null;
+        const c = tr
+          ? this.insertCue({
+            project_id: projectId, title: it.title || tr.title, file_path: tr.file_path, original_name: tr.original_name,
+            duration: tr.duration, cue_type: it.cue_type, tech_note: it.tech_note, track_uid: tr.uid,
+          }, after)
+          : this.insertCue({
+            project_id: projectId, title: it.title || 'Tiết mục mới', cue_type: it.cue_type,
+            tech_note: it.track_uid ? 'Bài nhạc trong bộ mẫu không còn trong thư viện' + (it.tech_note ? ' · ' + it.tech_note : '') : it.tech_note,
+          }, after);
+        after = c.id;
+        out.push(c);
+      }
+      return out;
+    });
   }
 
   // ---------------------------------------------------------------- history

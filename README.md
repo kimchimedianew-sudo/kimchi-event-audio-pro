@@ -2,7 +2,7 @@
 
 Phần mềm phát nhạc và điều khiển âm thanh cho sự kiện — KIMCHI MEDIA. Chạy hoàn toàn offline trên macOS (Apple Silicon / Intel) và Windows 10/11 64-bit.
 
-- Thư viện nhạc sự kiện 28 danh mục nghi thức, phong cách Truyền thống / Hiện đại–FDI
+- Thư viện nhạc sự kiện: nhạc mặc định đi kèm bộ cài (10 bài Cổ điển của KIMCHI MEDIA), nhóm Cổ điển / Hiện đại, danh mục theo mục đích, bộ nhạc mẫu, thêm nhạc vào dự án bằng bảng chọn hoặc kéo thả
 - Dự án sự kiện + danh sách tiết mục (kéo thả, Excel/CSV, đóng gói sang máy dự phòng)
 - Điều khiển trực tiếp: Deck A (chương trình), Deck B (nhạc nền, tự giảm), Soundboard 16 nhóm, nghe thử tách biệt khỏi loa sân khấu, PANIC STOP
 - Chuyển đổi/xử lý âm thanh bằng FFmpeg (video → MP3/WAV, cắt lặng, fade, chuẩn hóa LUFS, hoàn tác)
@@ -27,4 +27,4 @@ npm ci && npm run build && npm start
 npm test && npm run test:e2e
 ```
 
-© KIMCHI MEDIA. Không kèm bất kỳ bản nhạc có bản quyền nào.
+© KIMCHI MEDIA. Nhạc mặc định đi kèm do KIMCHI MEDIA cung cấp và chịu trách nhiệm về quyền sử dụng/phân phối.

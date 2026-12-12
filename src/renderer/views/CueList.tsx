@@ -9,6 +9,7 @@ import { api, baseName } from '../api';
 import { useT } from '../i18n';
 import { EditText, useEngine } from '../components/ui';
 import { CueEditor } from './CueEditor';
+import { LibraryPicker, TemplatesManager, addTracksToProject, useTemplates } from '../components/LibraryShared';
 import { guardNotPlaying, playCue, preview } from '../controller';
 import type { Cue, CueStatus } from '../../shared/types';
 import { CUE_COLORS, CUE_TYPES, formatTime, pad2, parseTime } from '../../shared/defaults';
@@ -27,6 +28,10 @@ export function CueListView() {
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState<CueStatus | ''>('');
   const [drag, setDrag] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const [tplOpen, setTplOpen] = useState(false);
+  const [trackDropAt, setTrackDropAt] = useState<number | 'end' | null>(null);
+  const templates = useTemplates();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
 
   useEffect(() => {
@@ -140,7 +145,27 @@ export function CueListView() {
 
       {!locked && (
         <div className="toolbar">
+          <button className={'btn lib-add' + (picker ? ' on' : '')} data-testid="add-from-library" onClick={() => setPicker(!picker)}>+ {t('THÊM NHẠC TỪ THƯ VIỆN', 'ADD FROM LIBRARY')}</button>
           <button className="btn primary" data-testid="add-files" onClick={async () => addFiles(await api.pickFiles({ kind: 'media', multi: true }))}>+ {t('Thêm file (Ctrl/Cmd+O)', 'Add files (Ctrl/Cmd+O)')}</button>
+          <select className="input sm" value="" data-testid="apply-template" title={t('Thêm toàn bộ bài của một bộ nhạc mẫu', 'Add all tracks of a template')}
+            onFocus={() => void templates.reload()}
+            onChange={async (e) => {
+              const v = e.target.value;
+              if (v === 'manage') return setTplOpen(true);
+              const id = Number(v);
+              if (!id) return;
+              const after = sel.length ? sel[sel.length - 1] : null;
+              const r = await guard(() => api.applyTemplate(pid, id, after));
+              if (r) {
+                await refreshCues();
+                await refreshProjects();
+                toast(`${t('Đã thêm', 'Added')} ${r.length} ${t('tiết mục từ bộ nhạc mẫu', 'cues from template')}`, 'ok');
+              }
+            }}>
+            <option value="">{t('Bộ nhạc mẫu…', 'Templates…')}</option>
+            {templates.list.map((tp) => <option key={tp.id} value={tp.id}>{t('Thêm: ', 'Add: ')}{tp.name} ({tp.items.length})</option>)}
+            <option value="manage">⚙ {t('Quản lý bộ nhạc mẫu…', 'Manage templates…')}</option>
+          </select>
           <button className="btn" onClick={async () => {
             const c = await guard(() => api.addEmptyCue(pid, sel[sel.length - 1] ?? null));
             await refreshCues();
@@ -198,7 +223,28 @@ export function CueListView() {
         </div>
       )}
 
-      <div className="table-wrap">
+      <div className="cues-body">
+      <div className={'table-wrap' + (trackDropAt != null ? ' track-drop' : '')}
+        onDragOver={(e) => {
+          if (locked || !e.dataTransfer.types.includes('text/track-ids')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          const row = (e.target as HTMLElement).closest('tr[data-cue-id]') as HTMLElement | null;
+          setTrackDropAt(row ? Number(row.dataset.cueId) : 'end');
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) setTrackDropAt(null);
+        }}
+        onDrop={async (e) => {
+          const raw = e.dataTransfer.getData('text/track-ids');
+          setTrackDropAt(null);
+          if (locked || !raw) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const row = (e.target as HTMLElement).closest('tr[data-cue-id]') as HTMLElement | null;
+          await addTracksToProject(raw.split(',').map(Number).filter(Boolean), row ? Number(row.dataset.cueId) : null,
+            (n) => `${t('Đã chèn', 'Inserted')} ${n} ${t('bài từ thư viện', 'library tracks')}`);
+        }}>
         <table className="table cue-table fixed">
           <thead>
             <tr>
@@ -222,7 +268,7 @@ export function CueListView() {
             <SortableContext items={shown.map((c) => c.id)} strategy={verticalListSortingStrategy}>
               <tbody>
                 {shown.map((c) => (
-                  <CueRow key={c.id} c={c} index={cues.indexOf(c)} selected={sel.includes(c.id)} armed={armed === c.id}
+                  <CueRow key={c.id} c={c} index={cues.indexOf(c)} selected={sel.includes(c.id)} armed={armed === c.id} dropMark={trackDropAt === c.id}
                     playing={playingCueId === c.id || playingB === c.id} locked={locked} dndDisabled={locked || filtering}
                     onSelect={select} onUpdate={update} />
                 ))}
@@ -236,15 +282,18 @@ export function CueListView() {
           </DndContext>
         </table>
       </div>
+      {picker && !locked && <LibraryPicker onClose={() => setPicker(false)} />}
+      </div>
       {filtering && !locked && <div className="hint">{t('Đang lọc: tạm tắt kéo thả sắp xếp.', 'Filtering: drag-reorder disabled.')}</div>}
       {drag && <div className="drop-overlay">{t('Thả file để thêm tiết mục', 'Drop files to add cues')}</div>}
+      {tplOpen && <TemplatesManager onClose={() => { setTplOpen(false); void templates.reload(); }} />}
       {editId != null && <CueEditor cueId={editId} onClose={() => useApp.setState({ editCueId: null })} />}
     </div>
   );
 }
 
-function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSelect, onUpdate }: {
-  c: Cue; index: number; selected: boolean; armed: boolean; playing: boolean; locked: boolean; dndDisabled: boolean;
+function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSelect, onUpdate, dropMark }: {
+  c: Cue; index: number; selected: boolean; armed: boolean; playing: boolean; locked: boolean; dndDisabled: boolean; dropMark?: boolean;
   onSelect: (c: Cue, e: React.MouseEvent) => void; onUpdate: (id: number, p: Partial<Cue>) => Promise<void>;
 }) {
   const t = useT();
@@ -257,7 +306,7 @@ function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSel
   const statusLabel: Record<CueStatus, string> = {
     ready: t('Sẵn sàng', 'Ready'), played: t('Đã chạy', 'Played'), cancelled: t('Đã hủy', 'Cancelled'), postponed: t('Tạm hoãn', 'Postponed'),
   };
-  const cls = ['cue-row', `st-${c.status}`, selected ? 'sel' : '', armed ? 'armed' : '', playing ? 'playing' : '', c.needs_conversion ? 'conv' : ''].join(' ');
+  const cls = ['cue-row', `st-${c.status}`, selected ? 'sel' : '', armed ? 'armed' : '', playing ? 'playing' : '', c.needs_conversion ? 'conv' : '', dropMark ? 'drop-after' : ''].join(' ');
   return (
     <tr ref={setNodeRef} style={style} className={cls} data-cue-id={c.id} onClick={(e) => onSelect(c, e)}
       onDoubleClick={() => !locked && useApp.setState({ editCueId: c.id })}>
@@ -268,6 +317,7 @@ function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSel
       </td>
       <td>{locked ? <b>{c.title}</b> : <EditText className="cell-input bold" value={c.title} onCommit={(v) => void onUpdate(c.id, { title: v })} />}
         {c.deck === 'B' && <span className="tag b">B</span>}{c.loop ? <span className="tag">LOOP</span> : null}
+        {c.track_uid ? <span className="tag lib" title={t('Bài từ thư viện nhạc', 'From the music library')}>♪</span> : null}
       </td>
       <td>{locked ? c.performer : <EditText className="cell-input" value={c.performer} onCommit={(v) => void onUpdate(c.id, { performer: v })} />}</td>
       <td>{locked ? c.cue_type : (

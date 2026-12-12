@@ -25,6 +25,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb
       - run: npm ci
       - run: npm run typecheck
+      - name: Built-in music library manifest matches the audio files
+        run: node scripts/build-library.mjs --check
       - run: npm test
       - run: npm run build && xvfb-run -a -s "-screen 0 1440x900x24" node tests/e2e/run.mjs
       - uses: actions/upload-artifact@v4

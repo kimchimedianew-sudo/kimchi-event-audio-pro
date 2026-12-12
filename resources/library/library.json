@@ -1,0 +1,188 @@
+{
+  "format": "kea-builtin-library",
+  "version": 1,
+  "tracks": [
+    {
+      "uid": "kea.classic.tien-vao-hoi-truong.v1",
+      "file": "classic/tien-vao-hoi-truong.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc tiến vào hội trường.mp3",
+      "title": "Nhạc tiến vào hội trường – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "vip"
+      ],
+      "sha256": "b8e516e9fbe4515136d3dd74fafdfd36671c5ae642794c9c46773fd24735681f",
+      "size": 6159925,
+      "duration": 384.966531
+    },
+    {
+      "uid": "kea.classic.quoc-ca-chao-co.v1",
+      "file": "classic/quoc-ca-chao-co.mp3",
+      "original_name": "Nhạc sự kiện - Nhạc quốc ca, nhạc chào cờ.mp3",
+      "title": "Nhạc chào cờ, quốc ca – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "anthem"
+      ],
+      "sha256": "90419ee88d9d94d275d2108a8a4d590d3b76d83313a7623f01b6f39d5fd0a2c7",
+      "size": 1030312,
+      "duration": 64.365714
+    },
+    {
+      "uid": "kea.classic.gioi-thieu-dai-bieu.v1",
+      "file": "classic/gioi-thieu-dai-bieu.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc giới thiệu đại biểu.mp3",
+      "title": "Nhạc giới thiệu đại biểu – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "intro"
+      ],
+      "sha256": "c77e38ebf98b12f42649b5092fdb4ce6956f9ae7ceebf1d7b1a81ac3bc09d583",
+      "size": 9112389,
+      "duration": 569.49551
+    },
+    {
+      "uid": "kea.classic.buoc-len-san-khau.v1",
+      "file": "classic/buoc-len-san-khau.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc bước lên sân khấu.mp3",
+      "title": "Nhạc lên sân khấu – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "onstage"
+      ],
+      "sha256": "95208f030287d4cf046a9187f1dd0933533547aacfe9daea53d75abb09d4d77a",
+      "size": 5011373,
+      "duration": 313.182041
+    },
+    {
+      "uid": "kea.classic.tang-hoa-qua.v1",
+      "file": "classic/tang-hoa-qua.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc tặng hoa-quà.mp3",
+      "title": "Nhạc tặng hoa, quà – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "flowers",
+        "gifts"
+      ],
+      "sha256": "39cf000670237f403819b9bb1ff1c3e3b912b4226cb774c9b61f92e7b8834969",
+      "size": 3918410,
+      "duration": 244.871837
+    },
+    {
+      "uid": "kea.classic.ton-vinh-trao-thuong.v1",
+      "file": "classic/ton-vinh-trao-thuong.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc tôn vinh, trao thưởng.mp3",
+      "title": "Nhạc tôn vinh, trao thưởng – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "awards",
+        "honors"
+      ],
+      "sha256": "2f3eb40d25bd9fa6ef7f3580912372af1956977ca2059d5137556064242393fa",
+      "size": 5577708,
+      "duration": 348.577959
+    },
+    {
+      "uid": "kea.classic.trao-bang-vinh-danh.v1",
+      "file": "classic/trao-bang-vinh-danh.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc trao bằng vinh danh.mp3",
+      "title": "Nhạc trao bằng vinh danh – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "honors"
+      ],
+      "sha256": "f0cb2ed2787f275337d13fd7ef1a1fee1eb563f3139a36c88a7a694191f269c4",
+      "size": 2962119,
+      "duration": 185.103673
+    },
+    {
+      "uid": "kea.classic.quay-so-may-man.v1",
+      "file": "classic/quay-so-may-man.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc quay số may mắn.mp3",
+      "title": "Nhạc quay số may mắn – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "luckydraw"
+      ],
+      "sha256": "b852f747e61784e2c0d3943226dad3e057a0ba2f167d5e31480f22de817c476b",
+      "size": 2988033,
+      "duration": 186.723265
+    },
+    {
+      "uid": "kea.classic.chuc-mung-sinh-nhat.v1",
+      "file": "classic/chuc-mung-sinh-nhat.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc chúc mừng sinh nhật.mp3",
+      "title": "Nhạc chúc mừng sinh nhật – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "birthday"
+      ],
+      "sha256": "f91e64525eeb29f45cc83280b5ff6e4e428514cce011e07817658846ca52be55",
+      "size": 4645659,
+      "duration": 290.324898
+    },
+    {
+      "uid": "kea.classic.be-mac.v1",
+      "file": "classic/be-mac.mp3",
+      "original_name": "Nhạc sự kiện BNA C11 - Nhạc bế mạc.mp3",
+      "title": "Nhạc bế mạc – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "closing"
+      ],
+      "sha256": "03cb8c972924c3ec2e2751e3dfbfbd70029752c46faac0c2a034bce37bb87339",
+      "size": 2381156,
+      "duration": 148.793469
+    }
+  ],
+  "templates": [
+    {
+      "key": "tpl.conference.classic",
+      "name": "Bộ nhạc hội nghị – Cổ điển",
+      "items": [
+        "kea.classic.tien-vao-hoi-truong.v1",
+        "kea.classic.quoc-ca-chao-co.v1",
+        "kea.classic.gioi-thieu-dai-bieu.v1",
+        "kea.classic.buoc-len-san-khau.v1",
+        "kea.classic.tang-hoa-qua.v1",
+        "kea.classic.be-mac.v1"
+      ]
+    },
+    {
+      "key": "tpl.anniversary.classic",
+      "name": "Bộ nhạc lễ kỷ niệm thành lập – Cổ điển",
+      "items": [
+        "kea.classic.tien-vao-hoi-truong.v1",
+        "kea.classic.quoc-ca-chao-co.v1",
+        "kea.classic.gioi-thieu-dai-bieu.v1",
+        "kea.classic.buoc-len-san-khau.v1",
+        "kea.classic.tang-hoa-qua.v1",
+        "kea.classic.ton-vinh-trao-thuong.v1",
+        "kea.classic.chuc-mung-sinh-nhat.v1",
+        "kea.classic.be-mac.v1"
+      ]
+    },
+    {
+      "key": "tpl.awards.classic",
+      "name": "Bộ nhạc trao giải và vinh danh – Cổ điển",
+      "items": [
+        "kea.classic.buoc-len-san-khau.v1",
+        "kea.classic.ton-vinh-trao-thuong.v1",
+        "kea.classic.trao-bang-vinh-danh.v1",
+        "kea.classic.tang-hoa-qua.v1",
+        "kea.classic.be-mac.v1"
+      ]
+    },
+    {
+      "key": "tpl.yep.classic",
+      "name": "Bộ nhạc Year End Party / Gala Dinner – Cổ điển",
+      "items": [
+        "kea.classic.tien-vao-hoi-truong.v1",
+        "kea.classic.gioi-thieu-dai-bieu.v1",
+        "kea.classic.ton-vinh-trao-thuong.v1",
+        "kea.classic.quay-so-may-man.v1",
+        "kea.classic.be-mac.v1"
+      ]
+    }
+  ]
+}

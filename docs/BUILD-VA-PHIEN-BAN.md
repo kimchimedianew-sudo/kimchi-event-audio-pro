@@ -69,3 +69,18 @@ Bản hiện tại không ký số (xem hướng dẫn mở trong HUONG-DAN-CAI-
 - Mỗi giai đoạn ổn định được lưu thành một commit git (lịch sử: Giai đoạn 1 → Giai đoạn 2–4 → CI → tài liệu).
 - Phần mềm **không tự cập nhật**. Cập nhật bằng cách cài đè bộ cài mới khi không có sự kiện; dữ liệu giữ nguyên.
 - Trước sự kiện lớn: chốt một phiên bản đã chạy thử, không cập nhật trong tuần diễn ra sự kiện.
+
+## 7. Thêm nhạc mặc định vào bộ cài cho phiên bản sau
+
+Nhạc mặc định nằm trong `resources/library/` và được đóng gói vào bộ cài (thư mục `Resources/library`).
+
+1. Chép file vào `resources/library/classic/` hoặc `resources/library/modern/` (tên file không dấu, không khoảng trắng). Không chỉnh sửa/nén lại file.
+2. Thêm một mục vào `resources/library/library.source.json`: `uid` mới, duy nhất (ví dụ `kea.modern.<ten>.v1`), `file`, `original_name`, `title` (theo mẫu "Nhạc … – Hiện đại 01"), `group` (`traditional`/`modern`), `categories` (khóa danh mục trong `src/shared/defaults.ts`, dùng `pending` nếu chưa rõ). Có thể thêm bài vào `templates`.
+3. Chạy `npm run lib:build` để sinh `library.json` (mã băm, dung lượng, thời lượng). CI sẽ kiểm tra `library.json` khớp đúng với file nhạc.
+4. Tăng phiên bản trong `package.json`, commit, đẩy lên `main` → CI tạo bộ cài mới.
+
+Quy tắc an toàn khi cập nhật:
+- **Không bao giờ đổi `uid` của bài đã phát hành.** Muốn thay bản ghi âm khác thì tạo bài mới với `uid` mới; bài cũ trong các dự án vẫn giữ nguyên.
+- Khi người dùng cài bản mới: chỉ bài mặc định **còn thiếu** được thêm vào; bài người dùng đã sửa tên/danh mục/yêu thích hoặc đã xóa được tôn trọng; nhạc người dùng tự thêm, dự án, cài đặt giữ nguyên; đường dẫn tự cập nhật nếu thư mục cài đặt thay đổi.
+- Phần mềm tự sao lưu CSDL trước khi nâng cấp cấu trúc dữ liệu (`Backups/kimchi-<thời gian>-before-upgrade-v<n>.sqlite`).
+

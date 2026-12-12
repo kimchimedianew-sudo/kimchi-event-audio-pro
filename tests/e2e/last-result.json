@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12T17:36:45.748Z",
+  "date": "2026-12-12T23:52:04.605Z",
   "results": [
     [
       "Khởi động: giao diện tiếng Việt, không tự phát nhạc",
@@ -67,6 +67,22 @@
     ],
     [
       "Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị được",
+      "PASS"
+    ],
+    [
+      "Thư viện mặc định: 10 bài Cổ điển có sẵn, tab Hiện đại sẵn sàng, yêu thích",
+      "PASS"
+    ],
+    [
+      "Tạo dự án mới từ bộ nhạc mẫu",
+      "PASS"
+    ],
+    [
+      "Thêm nhạc từ thư viện: chọn nhiều, thêm cuối, chèn, kéo thả — không tự phát",
+      "PASS"
+    ],
+    [
+      "Bộ nhạc mẫu: lưu từ dự án và mở trình quản lý",
       "PASS"
     ],
     [

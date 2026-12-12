@@ -1,6 +1,6 @@
 # Bộ kiểm thử và kết quả
 
-## Kiểm thử đơn vị — `npm test` (tests/unit/core.test.ts)
+## Kiểm thử đơn vị — `npm test` (tests/unit/core.test.ts, tests/unit/library.test.ts)
 
 18 kiểm thử chạy trên CSDL và FFmpeg thật (không giả lập):
 
@@ -23,9 +23,21 @@
 17. Cắt lặng, fade, chuẩn hóa ra file mới; file gốc không đổi
 18. Áp dụng xử lý thành phiên bản mới và hoàn tác
 
+Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
+
+19. Tệp `library.json` khớp đúng 10 file nhạc gốc (mã băm SHA-256, dung lượng)
+20. Cài nhạc mặc định vào thư viện (liên kết file, không sao chép)
+21. Sửa/xóa bài mặc định được giữ qua lần khởi động sau; không thêm trùng
+22. Đổi thư mục cài đặt: đường dẫn tự cập nhật
+23. Dự án dùng nhạc thư viện; xóa dự án không xóa nhạc
+24. Bộ nhạc mẫu: tạo, áp dụng, lưu từ dự án
+25. Chống trùng bằng mã băm, nhập thư mục, gói `.kealib` xuất/nhập
+26. Gói dự án `.keapack` dùng lại nhạc có sẵn trên máy
+27. Nâng cấp từ CSDL phiên bản 1.0 (dữ liệu, danh mục tùy chỉnh, cài đặt được giữ)
+
 ## Kiểm thử đầu-cuối — `npm run test:e2e` (tests/e2e/run.mjs)
 
-Điều khiển ứng dụng Electron thật bằng bàn phím/chuột qua Playwright, dữ liệu trong thư mục tạm, 20 kịch bản:
+Điều khiển ứng dụng Electron thật bằng bàn phím/chuột qua Playwright, dữ liệu trong thư mục tạm, 24 kịch bản:
 
 1. Khởi động: giao diện tiếng Việt, không tự phát nhạc
 2. Tạo dự án qua giao diện
@@ -44,24 +56,28 @@
 15. Show Mode khóa chỉnh sửa
 16. Kiểm tra trước sự kiện
 17. Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị
-18. Chuyển sang tiếng Anh
-19. Đóng phần mềm khi đang phát phải hỏi xác nhận
-20. Phục hồi sau sự cố: đúng vị trí, KHÔNG tự phát
+18. Thư viện mặc định: 10 bài Cổ điển, tab Hiện đại, yêu thích
+19. Tạo dự án mới từ bộ nhạc mẫu
+20. + THÊM NHẠC TỪ THƯ VIỆN: chọn nhiều, thêm cuối, chèn, kéo thả — không tự phát
+21. Bộ nhạc mẫu: lưu từ dự án, mở trình quản lý
+22. Chuyển sang tiếng Anh
+23. Đóng phần mềm khi đang phát phải hỏi xác nhận
+24. Phục hồi sau sự cố: đúng vị trí, KHÔNG tự phát
 
 Ảnh chụp màn hình lưu ở `tests/e2e/screenshots/`. Đặt `KEA_APP_EXE` để chạy trên ứng dụng đã đóng gói.
 
-## Kết quả đã chạy (12/12/2026, Electron 45)
+## Kết quả đã chạy (phiên bản 1.1.0, 13/12/2026, Electron 45)
 
 | Bộ | Đối tượng | Kết quả |
 |---|---|---|
 | TypeScript typecheck | toàn bộ mã | sạch, 0 lỗi |
-| Unit | mã nguồn | **18/18 PASS** |
-| E2E | bản build `dist/` | **20/20 PASS** |
-| E2E | bản đóng gói Linux (`release/linux-unpacked`, AppImage) | **20/20 PASS** |
-| Unit (với FFmpeg LGPL đi kèm) | macOS 15 arm64, macOS 15 Intel, Windows Server 2022 (GitHub Actions) | **18/18 PASS** trên cả 3 |
-| E2E | ứng dụng đóng gói macOS arm64 (từ bản build DMG) | **20/20 PASS** |
-| E2E | ứng dụng đóng gói macOS Intel x64 | **20/20 PASS** |
-| E2E | ứng dụng đóng gói Windows x64 (win-unpacked, cùng nội dung với bộ cài NSIS) | **20/20 PASS** |
+| Unit | mã nguồn | **27/27 PASS** |
+| E2E | bản build `dist/` | **24/24 PASS** |
+| E2E | bản đóng gói Linux (`release/linux-unpacked`, AppImage) | **24/24 PASS** |
+| Unit (với FFmpeg LGPL đi kèm) | macOS 15 arm64, macOS 15 Intel, Windows Server 2022 (GitHub Actions) | **27/27 PASS** trên cả 3 |
+| E2E | ứng dụng đóng gói macOS arm64 (từ bản build DMG) | **24/24 PASS** |
+| E2E | ứng dụng đóng gói macOS Intel x64 | **24/24 PASS** |
+| E2E | ứng dụng đóng gói Windows x64 (win-unpacked, cùng nội dung với bộ cài NSIS) | **24/24 PASS** |
 
 Ghi chú: E2E trên CI chạy trên thư mục ứng dụng đã đóng gói (`.app` / `win-unpacked`) – chính là nội dung được đưa vào DMG/EXE. Thao tác cài đặt bằng DMG/EXE (kéo vào Applications, chạy trình cài NSIS) chưa được tự động hóa và cần thử thủ công một lần.
 

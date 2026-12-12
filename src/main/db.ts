@@ -32,6 +32,14 @@ export class Db {
     }
     const db = new Db(database ?? new SQL.Database(), file);
     db.sql.exec('PRAGMA foreign_keys = ON');
+    const from = db.userVersion();
+    if (database && from > 0 && from < MIGRATIONS.length) {
+      // Safety copy of the user's data before upgrading the schema of an older version.
+      const dir = path.join(path.dirname(file), 'Backups');
+      fs.mkdirSync(dir, { recursive: true });
+      const ts = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+      fs.writeFileSync(path.join(dir, `kimchi-${ts}-before-upgrade-v${from}.sqlite`), Buffer.from(db.exportBytes()));
+    }
     migrate(db);
     db.flushSync();
     return db;
@@ -197,6 +205,27 @@ const MIGRATIONS: string[] = [
     note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')));
   CREATE TABLE IF NOT EXISTS media_cache (
     path TEXT PRIMARY KEY, mtime REAL NOT NULL, size INTEGER NOT NULL, info TEXT, loudness TEXT);
+  `,
+  // v2 (app 1.1.0): built-in/user library, stable track ids, favorites, duplicate detection, templates
+  `
+  ALTER TABLE tracks ADD COLUMN uid TEXT;
+  ALTER TABLE tracks ADD COLUMN source TEXT NOT NULL DEFAULT 'user';
+  ALTER TABLE tracks ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE tracks ADD COLUMN sort INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE tracks ADD COLUMN hash TEXT NOT NULL DEFAULT '';
+  UPDATE tracks SET uid = 'user-' || lower(hex(randomblob(10))) WHERE uid IS NULL;
+  UPDATE tracks SET sort = id;
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_tracks_uid ON tracks(uid);
+  CREATE INDEX IF NOT EXISTS idx_tracks_hash ON tracks(hash);
+  ALTER TABLE cues ADD COLUMN track_uid TEXT;
+  ALTER TABLE categories ADD COLUMN key TEXT;
+  CREATE TABLE IF NOT EXISTS templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, key TEXT, sort INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')));
+  CREATE TABLE IF NOT EXISTS template_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, template_id INTEGER NOT NULL REFERENCES templates(id) ON DELETE CASCADE,
+    sort INTEGER NOT NULL DEFAULT 0, track_uid TEXT, title TEXT NOT NULL DEFAULT '', cue_type TEXT NOT NULL DEFAULT '',
+    tech_note TEXT NOT NULL DEFAULT '');
   `,
 ];
 

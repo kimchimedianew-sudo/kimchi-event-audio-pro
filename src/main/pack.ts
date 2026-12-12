@@ -3,7 +3,7 @@ import path from 'node:path';
 import yazl from 'yazl';
 import yauzl from 'yauzl';
 import type { Cue, Pad, Project, SoundboardPage } from '../shared/types';
-import { uniquePath, type Store } from './store';
+import { hashFile, uniquePath, type Store } from './store';
 
 const FORMAT = 'kimchi-event-audio-pro-package';
 
@@ -15,6 +15,7 @@ interface Manifest {
   cues: Cue[];
   pages: { page: SoundboardPage; pads: Pad[] }[];
   files: Record<string, string>; // archive name -> original absolute path at export time
+  hashes?: Record<string, string>; // archive name -> SHA-256 (1.1+): lets the importer reuse audio it already has
 }
 
 /** Packs a project with every audio file it uses into one .keapack (zip) for moving to a backup computer. */
@@ -34,7 +35,9 @@ export async function exportPackage(store: Store, projectId: number, dest: strin
   };
   cues.forEach((c) => add(c.file_path));
   pages.forEach((pg) => pg.pads.forEach((p) => add(p.file_path)));
-  const manifest: Manifest = { format: FORMAT, version: 1, exported_at: new Date().toISOString(), project, cues, pages, files };
+  const hashes: Record<string, string> = {};
+  for (const [name, p] of Object.entries(files)) hashes[name] = await hashFile(p);
+  const manifest: Manifest = { format: FORMAT, version: 1, exported_at: new Date().toISOString(), project, cues, pages, files, hashes };
 
   const zip = new yazl.ZipFile();
   zip.addBuffer(Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'), 'manifest.json');
@@ -89,8 +92,17 @@ export async function importPackage(store: Store, file: string): Promise<Project
     if (manifest.format !== FORMAT) throw new Error('Định dạng gói không hợp lệ');
 
     const pathMap = new Map<string, string>(); // original path -> new local path
+    await store.ensureHashes();
     for (const e of entries) {
       if (!e.fileName.startsWith('media/') || e.fileName.endsWith('/')) continue;
+      // the same audio is already in this computer's library (e.g. built-in music): link to it instead of copying again
+      const h = manifest.hashes?.[e.fileName];
+      const known = h ? store.findTrackByHash(h) : null;
+      if (known && fs.existsSync(known.file_path)) {
+        const orig0 = manifest.files[e.fileName];
+        if (orig0) pathMap.set(orig0, known.file_path);
+        continue;
+      }
       // never trust archive paths: only the base name is used
       const base = path.basename(e.fileName).replace(/^\d{3}_/, '');
       const dest = uniquePath(store.dirs.mediaDir, base);

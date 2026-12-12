@@ -14,6 +14,7 @@ export interface Category {
   name_en: string;
   sort: number;
   builtin: number; // 1 = created by the app on first run (still renamable/deletable)
+  key: string | null; // stable id of a default category (null for user-created ones)
 }
 
 export interface Track {
@@ -34,6 +35,43 @@ export interface Track {
   created_at: string;
   category_ids: number[];
   file_missing?: boolean;
+  /** Stable identifier used to link projects and templates to this track (never changes on rename/move). */
+  uid: string;
+  /** 'builtin' = shipped inside the installer (read-only file), 'user' = imported after installation. */
+  source: 'builtin' | 'user';
+  favorite: number; // 0/1
+  sort: number;
+  hash: string; // SHA-256 of the audio file ('' until computed)
+}
+
+export interface TemplateItem {
+  id: number;
+  template_id: number;
+  sort: number;
+  track_uid: string | null; // null = placeholder row (e.g. a live performance without a file yet)
+  title: string;
+  cue_type: string;
+  tech_note: string;
+}
+
+export interface MusicTemplate {
+  id: number;
+  name: string;
+  key: string | null; // built-in template key
+  sort: number;
+  items: TemplateItem[];
+}
+
+export interface LibraryPackInfo {
+  tracks: number;
+  bytes: number;
+}
+
+export interface LibraryImportResult {
+  added: number;
+  duplicates: { file: string; existing: string }[];
+  errors: { file: string; error: string }[];
+  converting: number;
 }
 
 export interface Project {
@@ -79,6 +117,7 @@ export interface Cue {
   deck: DeckId;
   cue_points: CuePoint[];
   needs_conversion: number; // 1 if file is video/unsupported and not yet converted
+  track_uid: string | null; // library track this cue was added from (settings stay per-cue)
 }
 
 export interface SoundboardPage {
@@ -233,6 +272,8 @@ export interface CheckItem {
 export interface ImportResult<T> {
   items: T[];
   errors: { file: string; error: string }[];
+  /** Files skipped because the same audio is already in the library (library imports only). */
+  duplicates?: { file: string; existing: string }[];
 }
 
 export interface AppInfo {

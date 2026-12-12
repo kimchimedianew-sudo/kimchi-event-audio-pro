@@ -1,36 +1,58 @@
 import type { HotkeyMap, QuickSlot, Settings } from './types';
 
 // Built-in event-ritual categories, created on first run. Users can rename, reorder or delete them.
-export const DEFAULT_CATEGORIES: [string, string][] = [
-  ['Nhạc đón khách', 'Guest welcome'],
-  ['Nhạc đón tiếp đại biểu, VIP', 'VIP welcome'],
-  ['Nhạc mời đại biểu lên sân khấu', 'Inviting guests on stage'],
-  ['Nhạc giới thiệu đại biểu', 'Guest introduction'],
-  ['Nhạc khai mạc', 'Opening'],
-  ['Nhạc nền MC', 'MC background'],
-  ['Nhạc phát biểu', 'Speech'],
-  ['Nhạc tặng hoa', 'Flower presentation'],
-  ['Nhạc trao quà', 'Gift presentation'],
-  ['Nhạc trao giải và vinh danh', 'Awards & honors'],
-  ['Nhạc ký kết hợp tác', 'Signing ceremony'],
-  ['Nhạc cắt băng khánh thành', 'Ribbon cutting'],
-  ['Nhạc động thổ, khởi công', 'Groundbreaking'],
-  ['Nhạc nghi thức kích hoạt', 'Activation ceremony'],
-  ['Nhạc đếm ngược', 'Countdown'],
-  ['Nhạc Key Moment', 'Key moment'],
-  ['Nhạc cắt bánh sinh nhật', 'Birthday cake cutting'],
-  ['Nhạc nâng ly khai tiệc', 'Toast'],
-  ['Nhạc dùng tiệc', 'Dining'],
-  ['Nhạc Gala Dinner', 'Gala dinner'],
-  ['Nhạc Team Building', 'Team building'],
-  ['Nhạc Festival', 'Festival'],
-  ['Nhạc Lucky Draw – bốc thăm trúng thưởng', 'Lucky draw'],
-  ['Nhạc công bố giải thưởng', 'Award announcement'],
-  ['Nhạc chụp ảnh tập thể', 'Group photo'],
-  ['Nhạc bế mạc', 'Closing'],
-  ['Nhạc tiễn khách', 'Farewell'],
-  ['Nhạc dự phòng', 'Backup'],
+/**
+ * Event-purpose categories. `key` is a stable identifier used by the built-in library and templates,
+ * so a category keeps working after the user renames it.
+ */
+export const CATEGORY_DEFS: { key: string; vi: string; en: string; legacy?: string[] }[] = [
+  { key: 'welcome', vi: 'Nhạc đón khách', en: 'Guest welcome' },
+  { key: 'vip', vi: 'Nhạc đón đại biểu', en: 'VIP / delegate welcome', legacy: ['Nhạc đón tiếp đại biểu, VIP'] },
+  { key: 'onstage', vi: 'Nhạc mời đại biểu lên sân khấu', en: 'Inviting guests on stage' },
+  { key: 'intro', vi: 'Nhạc giới thiệu đại biểu', en: 'Guest introduction' },
+  { key: 'anthem', vi: 'Nhạc chào cờ, quốc ca', en: 'Flag salute / national anthem' },
+  { key: 'opening', vi: 'Nhạc khai mạc', en: 'Opening' },
+  { key: 'mc', vi: 'Nhạc nền MC', en: 'MC background' },
+  { key: 'speech', vi: 'Nhạc phát biểu', en: 'Speech' },
+  { key: 'flowers', vi: 'Nhạc trao hoa', en: 'Flower presentation', legacy: ['Nhạc tặng hoa'] },
+  { key: 'gifts', vi: 'Nhạc trao quà', en: 'Gift presentation' },
+  { key: 'awards', vi: 'Nhạc trao giải', en: 'Awards', legacy: ['Nhạc trao giải và vinh danh'] },
+  { key: 'honors', vi: 'Nhạc vinh danh', en: 'Honors' },
+  { key: 'signing', vi: 'Nhạc ký kết', en: 'Signing ceremony', legacy: ['Nhạc ký kết hợp tác'] },
+  { key: 'ribbon', vi: 'Nhạc cắt băng khánh thành', en: 'Ribbon cutting' },
+  { key: 'groundbreaking', vi: 'Nhạc khởi công, động thổ', en: 'Groundbreaking', legacy: ['Nhạc động thổ, khởi công'] },
+  { key: 'activation', vi: 'Nhạc nghi thức kích hoạt', en: 'Activation ceremony' },
+  { key: 'keymoment', vi: 'Nhạc Key Moment', en: 'Key moment' },
+  { key: 'countdown', vi: 'Nhạc đếm ngược', en: 'Countdown' },
+  { key: 'toast', vi: 'Nhạc nâng ly', en: 'Toast', legacy: ['Nhạc nâng ly khai tiệc'] },
+  { key: 'cake', vi: 'Nhạc cắt bánh', en: 'Cake cutting', legacy: ['Nhạc cắt bánh sinh nhật'] },
+  { key: 'birthday', vi: 'Nhạc chúc mừng sinh nhật', en: 'Happy birthday' },
+  { key: 'dining', vi: 'Nhạc dùng tiệc', en: 'Dining' },
+  { key: 'luckydraw', vi: 'Nhạc bốc thăm trúng thưởng', en: 'Lucky draw', legacy: ['Nhạc Lucky Draw – bốc thăm trúng thưởng'] },
+  { key: 'groupphoto', vi: 'Nhạc chụp ảnh tập thể', en: 'Group photo' },
+  { key: 'closing', vi: 'Nhạc bế mạc', en: 'Closing' },
+  { key: 'farewell', vi: 'Nhạc tiễn khách', en: 'Farewell' },
+  { key: 'other', vi: 'Nhạc và hiệu ứng khác', en: 'Other music & effects' },
+  { key: 'pending', vi: 'Chờ phân loại', en: 'To be classified' },
 ];
+/** The 28 default categories of version 1.0, in creation order (row id = index + 1 in a 1.0 database). */
+export const V1_CATEGORY_NAMES = [
+  'Nhạc đón khách', 'Nhạc đón tiếp đại biểu, VIP', 'Nhạc mời đại biểu lên sân khấu', 'Nhạc giới thiệu đại biểu', 'Nhạc khai mạc',
+  'Nhạc nền MC', 'Nhạc phát biểu', 'Nhạc tặng hoa', 'Nhạc trao quà', 'Nhạc trao giải và vinh danh', 'Nhạc ký kết hợp tác',
+  'Nhạc cắt băng khánh thành', 'Nhạc động thổ, khởi công', 'Nhạc nghi thức kích hoạt', 'Nhạc đếm ngược', 'Nhạc Key Moment',
+  'Nhạc cắt bánh sinh nhật', 'Nhạc nâng ly khai tiệc', 'Nhạc dùng tiệc', 'Nhạc Gala Dinner', 'Nhạc Team Building', 'Nhạc Festival',
+  'Nhạc Lucky Draw – bốc thăm trúng thưởng', 'Nhạc công bố giải thưởng', 'Nhạc chụp ảnh tập thể', 'Nhạc bế mạc', 'Nhạc tiễn khách',
+  'Nhạc dự phòng',
+];
+/** Categories created by version 1.0 that are no longer in the default list. Removed on upgrade only if unused and never renamed. */
+export const RETIRED_CATEGORIES = ['Nhạc Gala Dinner', 'Nhạc Team Building', 'Nhạc Festival', 'Nhạc công bố giải thưởng', 'Nhạc dự phòng'];
+export const DEFAULT_CATEGORIES: [string, string][] = CATEGORY_DEFS.map((c) => [c.vi, c.en]);
+
+/** Display names for the two library groups (stored as style_group 'traditional' | 'modern'). */
+export const GROUP_LABEL = {
+  traditional: { vi: 'Cổ điển', en: 'Classic', long_vi: 'NHẠC CỔ ĐIỂN – CLASSIC EVENT MUSIC' },
+  modern: { vi: 'Hiện đại', en: 'Modern', long_vi: 'NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC' },
+} as const;
 
 export const TRADITIONAL_STYLES = ['Trang trọng', 'Nghi lễ', 'Hào hùng', 'Giao hưởng', 'Không lời'];
 export const MODERN_STYLES = [

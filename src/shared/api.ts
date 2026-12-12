@@ -1,7 +1,7 @@
 import type {
   AppInfo, BackupInfo, Category, CheckItem, ConvertJob, Cue, FileVersion, HistoryEntry, ImportResult,
-  LoudnessReport, MediaInfo, Pad, Peaks, ProcessOptions, Project, RecoveryState, Settings, SoundboardPage,
-  StyleGroup, Track,
+  LibraryImportResult, LibraryPackInfo, LoudnessReport, MediaInfo, MusicTemplate, Pad, Peaks, ProcessOptions, Project,
+  RecoveryState, Settings, SoundboardPage, StyleGroup, TemplateItem, Track,
 } from './types';
 
 export interface FileFilter { name: string; extensions: string[] }
@@ -19,7 +19,7 @@ export interface KeaApi {
   diskFree(dir?: string): Promise<{ free: number; total: number }>;
 
   // dialogs
-  pickFiles(opts: { kind: 'media' | 'sheet' | 'package' | 'backup' | 'any'; multi?: boolean }): Promise<string[]>;
+  pickFiles(opts: { kind: 'media' | 'sheet' | 'package' | 'backup' | 'libpack' | 'any'; multi?: boolean }): Promise<string[]>;
   pickFolder(): Promise<string | null>;
   pickSaveFile(defaultName: string, filters: FileFilter[]): Promise<string | null>;
 
@@ -33,6 +33,20 @@ export interface KeaApi {
   importTracks(paths: string[], categoryIds: number[], styleGroup: StyleGroup | ''): Promise<ImportResult<Track>>;
   updateTrack(id: number, patch: Partial<Track>): Promise<Track>;
   deleteTracks(ids: number[], deleteFiles: boolean): Promise<void>;
+  reorderTracks(ids: number[]): Promise<void>;
+  /** Imports every audio/video file in a folder (and its sub-folders). Duplicates (same audio hash) are skipped. */
+  importTrackFolder(dir: string, categoryIds: number[], styleGroup: StyleGroup | ''): Promise<LibraryImportResult>;
+  exportLibraryPack(dest: string, opts: { trackIds?: number[]; includeBuiltinFiles?: boolean; includeTemplates?: boolean }): Promise<LibraryPackInfo>;
+  importLibraryPack(file: string): Promise<LibraryImportResult & { templates: number }>;
+
+  // music templates (bộ nhạc mẫu)
+  listTemplates(): Promise<MusicTemplate[]>;
+  createTemplate(name: string, items: Partial<TemplateItem>[]): Promise<MusicTemplate>;
+  renameTemplate(id: number, name: string): Promise<void>;
+  setTemplateItems(id: number, items: Partial<TemplateItem>[]): Promise<void>;
+  deleteTemplate(id: number): Promise<void>;
+  templateFromProject(projectId: number, name: string): Promise<MusicTemplate>;
+  applyTemplate(projectId: number, templateId: number, afterCueId: number | null): Promise<Cue[]>;
 
   // projects
   listProjects(): Promise<Project[]>;

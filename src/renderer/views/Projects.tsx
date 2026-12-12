@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useT } from '../i18n';
 import { Field, Modal, fmtBytes } from '../components/ui';
 import type { Project } from '../../shared/types';
+import { useTemplates } from '../components/LibraryShared';
 
 export function ProjectsView() {
   const t = useT();
@@ -11,6 +12,8 @@ export function ProjectsView() {
   const pid = useApp((s) => s.projectId);
   const [edit, setEdit] = useState<Partial<Project> | null>(null);
   const [q, setQ] = useState('');
+  const [tplId, setTplId] = useState(0);
+  const templates = useTemplates();
   const list = projects.filter((p) => !q || (p.name + p.client + p.venue).toLowerCase().includes(q.toLowerCase()));
 
   const save = async () => {
@@ -19,6 +22,10 @@ export function ProjectsView() {
     const r = await guard(async () => (edit.id ? api.updateProject(edit.id, edit) : api.createProject(edit)));
     if (!r) return;
     setEdit(null);
+    if (!edit.id && tplId) {
+      const added = await guard(() => api.applyTemplate(r.id, tplId, null));
+      if (added) toast(`${t('Đã thêm', 'Added')} ${added.length} ${t('tiết mục từ bộ nhạc mẫu', 'cues from the template')}`, 'ok');
+    }
     await refreshProjects();
     if (!edit.id) await openProject(r.id);
   };
@@ -28,7 +35,11 @@ export function ProjectsView() {
       <div className="view-head">
         <h2>{t('Dự án sự kiện', 'Event projects')}</h2>
         <input className="input search" placeholder={t('Tìm dự án…', 'Search projects…')} value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn primary" data-testid="new-project" onClick={() => setEdit({ name: '', client: '', event_date: '', venue: '', tech_lead: '', notes: '' })}>+ {t('Dự án mới', 'New project')}</button>
+        <button className="btn primary" data-testid="new-project" onClick={() => {
+          setTplId(0);
+          void templates.reload();
+          setEdit({ name: '', client: '', event_date: '', venue: '', tech_lead: '', notes: '' });
+        }}>+ {t('Dự án mới', 'New project')}</button>
         <button className="btn" onClick={async () => {
           const [f] = await api.pickFiles({ kind: 'package' });
           if (!f) return;
@@ -92,6 +103,14 @@ export function ProjectsView() {
             <Field label={t('Địa điểm', 'Venue')}><input className="input" value={edit.venue ?? ''} onChange={(e) => setEdit({ ...edit, venue: e.target.value })} /></Field>
             <Field label={t('Người phụ trách kỹ thuật', 'Technical lead')}><input className="input" value={edit.tech_lead ?? ''} onChange={(e) => setEdit({ ...edit, tech_lead: e.target.value })} /></Field>
           </div>
+          {!edit.id && (
+            <Field label={t('Bộ nhạc mẫu (tùy chọn)', 'Music template (optional)')}>
+              <select className="input" value={tplId} data-testid="project-template" onChange={(e) => setTplId(Number(e.target.value))}>
+                <option value={0}>{t('— Không dùng, tạo danh sách trống —', '— None, start empty —')}</option>
+                {templates.list.map((tp) => <option key={tp.id} value={tp.id}>{tp.name} ({tp.items.length} {t('bài', 'items')})</option>)}
+              </select>
+            </Field>
+          )}
           <Field label={t('Ghi chú chương trình', 'Program notes')}><textarea className="input" rows={4} value={edit.notes ?? ''} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} /></Field>
         </Modal>
       )}

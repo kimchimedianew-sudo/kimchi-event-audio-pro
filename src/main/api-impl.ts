@@ -9,6 +9,9 @@ import type { JobQueue } from './jobs';
 import { computePeaks, ffmpegStatus, probe, processAudio } from './ffmpeg';
 import { exportCueSheet, importCueSheet } from './sheet';
 import { exportPackage, importPackage } from './pack';
+import { exportLibraryPack, importLibraryPack } from './libpack';
+import { hashFile } from './store';
+import { AUDIO_EXT, VIDEO_EXT } from '../shared/defaults';
 import { createBackup, listBackups, restoreBackup } from './backup';
 import { diskFree, loudnessCached, preshowFiles } from './preshow';
 
@@ -111,10 +114,19 @@ export function createApi(d: ImplDeps): KeaApi {
       return store.listTracks();
     },
     async importTracks(paths, categoryIds, styleGroup) {
-      const res: ImportResult<Track> = { items: [], errors: [] };
+      const res: ImportResult<Track> = { items: [], errors: [], duplicates: [] };
       const s = settings();
+      await store.ensureHashes();
       for (const p of paths) {
         try {
+          if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+            // same audio already in the library (built-in or imported before): never store it twice
+            const dup = store.findTrackByHash(await hashFile(p));
+            if (dup) {
+              res.duplicates!.push({ file: path.basename(p), existing: dup.title });
+              continue;
+            }
+          }
           const r = await ingest(p);
           if (r.convert) {
             if (!s.autoConvertVideo) throw new Error('File video/định dạng cần chuyển đổi — dùng mục Chuyển đổi file');
@@ -123,7 +135,7 @@ export function createApi(d: ImplDeps): KeaApi {
           }
           res.items.push(store.insertTrack({
             title: r.title, artist: r.artist, file_path: r.file_path, original_path: p, original_name: r.original_name,
-            duration: r.duration, style_group: styleGroup,
+            duration: r.duration, style_group: styleGroup, hash: await hashFile(r.file_path),
           }, categoryIds));
         } catch (e: any) {
           res.errors.push({ file: path.basename(p), error: e.message });
@@ -136,6 +148,55 @@ export function createApi(d: ImplDeps): KeaApi {
     },
     async deleteTracks(ids, deleteFiles) {
       store.deleteTracks(ids, deleteFiles);
+    },
+    async reorderTracks(ids) {
+      store.reorderTracks(ids);
+    },
+    async importTrackFolder(dir, categoryIds, styleGroup) {
+      const exts = new Set([...AUDIO_EXT, ...VIDEO_EXT]);
+      const files: string[] = [];
+      const walk = (d: string, depth: number) => {
+        if (depth > 8) return;
+        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+          if (e.name.startsWith('.')) continue;
+          const p = path.join(d, e.name);
+          if (e.isDirectory()) walk(p, depth + 1);
+          else if (e.isFile() && exts.has(extOf(p))) files.push(p);
+        }
+      };
+      walk(dir, 0);
+      files.sort((a, b) => a.localeCompare(b, 'vi'));
+      const r = await api.importTracks(files, categoryIds, styleGroup);
+      return { added: r.items.length, duplicates: r.duplicates ?? [], errors: r.errors, converting: files.length - r.items.length - r.errors.length - (r.duplicates?.length ?? 0) };
+    },
+    async exportLibraryPack(dest, opts) {
+      return exportLibraryPack(store, dest, opts);
+    },
+    async importLibraryPack(file) {
+      return importLibraryPack(store, file);
+    },
+
+    // ------------------------------------------------------------ templates
+    async listTemplates() {
+      return store.listTemplates();
+    },
+    async createTemplate(name, items) {
+      return store.createTemplate(name, items);
+    },
+    async renameTemplate(id, name) {
+      store.renameTemplate(id, name);
+    },
+    async setTemplateItems(id, items) {
+      store.setTemplateItems(id, items);
+    },
+    async deleteTemplate(id) {
+      store.deleteTemplate(id);
+    },
+    async templateFromProject(pid, name) {
+      return store.templateFromProject(pid, name);
+    },
+    async applyTemplate(pid, tid, after) {
+      return store.applyTemplate(pid, tid, after);
     },
 
     // ------------------------------------------------------------ projects
@@ -196,7 +257,7 @@ export function createApi(d: ImplDeps): KeaApi {
         if (!t) continue;
         const c = store.insertCue({
           project_id: pid, title: t.title, file_path: t.file_path, original_name: t.original_name, duration: t.duration,
-          cue_type: '', tech_note: '',
+          cue_type: '', tech_note: '', track_uid: t.uid,
         }, after);
         after = c.id;
         out.push(c);

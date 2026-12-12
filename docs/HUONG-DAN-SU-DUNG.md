@@ -12,11 +12,28 @@ Giao diện mặc định tiếng Việt; nút **EN/VI** trên thanh trên cùng
 
 ## 2. Thư viện nhạc
 
-- 28 danh mục nghi thức sẵn có (đón khách, khai mạc, trao giải, cắt băng, tri ân…); thêm / đổi tên / xóa danh mục tùy ý.
-- Mỗi bài: phong cách (Truyền thống / Hiện đại–FDI: Corporate, Cinematic, Epic, Inspirational, Technology, Futuristic, Electronic, Luxury, Upbeat, Festival), quốc gia, tâm trạng, BPM (nhập tay), thời lượng (tự đọc).
-- Lọc theo danh mục, phong cách, quốc gia, tâm trạng, BPM, thời lượng; tìm kiếm.
-- Nút ▶ ở mỗi dòng là **nghe thử qua Preview Output**, không ra loa sân khấu.
-- Phần mềm **không kèm bài nhạc có bản quyền** — bạn tự nhập nhạc đã có quyền sử dụng.
+Từ phiên bản 1.1.0, thư viện có **nhạc mặc định đi kèm bộ cài** (do KIMCHI MEDIA cung cấp), dùng chung cho mọi dự án, chạy offline.
+
+- **3 tab:** TẤT CẢ / NHẠC CỔ ĐIỂN – CLASSIC EVENT MUSIC / NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC. Mỗi bài có nhãn màu Cổ điển/Hiện đại; bài đi kèm bộ cài có thêm nhãn "Mặc định".
+- Nhóm Cổ điển có sẵn 10 bài, tên hiển thị theo mẫu "Nhạc trao hoa – Cổ điển 01"; tên file gốc vẫn được giữ và xem được trong ⋯ → Sửa thông tin. File nhạc gốc **không bị cắt, đổi chất lượng hay sao chép** vào từng dự án.
+- Nhóm Hiện đại hiện chưa có nhạc (đã có sẵn cấu trúc); bạn tự thêm khi có nhạc phù hợp.
+- Danh mục theo mục đích (đón khách, tiến vào hội trường, chào cờ – quốc ca, trao hoa, trao quà, trao thưởng, quay số may mắn, chúc mừng sinh nhật, bế mạc… và **"Chờ phân loại"**). Thêm / đổi tên / xóa danh mục tùy ý.
+- Lọc: danh mục, Yêu thích ★, Chưa gán danh mục, phong cách, tâm trạng, BPM, thời lượng; tìm kiếm. Sắp xếp: thứ tự thủ công (kéo thả), tên, thời lượng, mới thêm.
+- Mỗi dòng: ★ yêu thích, 🎧 nghe thử (**Preview Output**, không ra loa sân khấu), ▶ phát Deck A, **+ Dự án** (thêm vào dự án đang mở), ⋯ (sửa thông tin, đổi tên, chuyển Cổ điển ↔ Hiện đại, phát Deck B, lên đầu/xuống cuối, xóa).
+- **Nhập nhạc:** nhiều file một lần, cả thư mục (kể cả thư mục con), hoặc kéo thả. Phần mềm kiểm tra trùng lặp bằng mã băm SHA-256: file đã có sẽ không bị thêm lần hai.
+- Xóa một bài khỏi thư viện **không** xóa file gốc; xóa một dự án **không bao giờ** xóa nhạc trong thư viện. Bài mặc định đã xóa sẽ không tự xuất hiện lại khi cập nhật phần mềm.
+- **⋯ Sao lưu & cập nhật:** sao lưu toàn bộ dữ liệu; xuất gói thư viện `.kealib` (chọn bài, kèm bộ nhạc mẫu) để chép sang máy khác; nhập gói `.kealib` (bỏ qua bài đã có, kiểm tra toàn vẹn file).
+
+### Bộ nhạc mẫu
+- Có sẵn 4 bộ: Hội nghị, Kỷ niệm thành lập, Lễ trao giải, Year End Party / Gala Dinner (bản Cổ điển).
+- Nút **Bộ nhạc mẫu** để tạo, sửa, đổi tên, xóa bộ; hoặc **lưu danh sách tiết mục của dự án hiện tại thành bộ mẫu**.
+- Khi tạo dự án mới, chọn bộ mẫu để có ngay danh sách tiết mục. Trong dự án đang mở cũng có thể áp dụng thêm bộ mẫu.
+
+### Thêm nhạc từ thư viện vào dự án
+- Trong danh sách tiết mục bấm **+ THÊM NHẠC TỪ THƯ VIỆN**: chọn Cổ điển / Hiện đại / Tất cả, lọc theo mục đích, tìm kiếm, nghe thử, chọn nhiều bài.
+- **Thêm vào cuối** hoặc **Chèn sau dòng đang chọn**; hoặc kéo bài từ bảng chọn thả thẳng vào vị trí mong muốn.
+- Một bài có thể dùng nhiều lần trong cùng dự án. Đổi tên hiển thị, in/out, fade… trong dự án **không ảnh hưởng** bài gốc trong thư viện.
+- Chọn hoặc thêm nhạc **không bao giờ tự phát**.
 
 ## 3. Dự án sự kiện
 

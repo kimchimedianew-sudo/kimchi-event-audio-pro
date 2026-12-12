@@ -1,4 +1,4 @@
-# Giới hạn và lỗi còn lại — phiên bản 1.0.0
+# Giới hạn và lỗi còn lại — phiên bản 1.1.0
 
 Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm chứng được** trong môi trường phát triển hiện tại.
 
@@ -6,9 +6,9 @@ Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Bộ cài macOS Apple Silicon (DMG) | **Đã tạo** bằng GitHub Actions (macOS 15 arm64); ứng dụng bên trong qua 20/20 E2E. Thao tác cài từ DMG chưa thử thủ công. |
-| Bộ cài macOS Intel (DMG) | **Đã tạo** (macOS 15 Intel); 20/20 E2E. |
-| Bộ cài Windows 10/11 x64 (EXE) | **Đã tạo** (Windows Server 2022); 20/20 E2E trên ứng dụng đóng gói. Chạy trình cài NSIS chưa thử thủ công; chưa thử trên Windows 10. |
+| Bộ cài macOS Apple Silicon (DMG) | **Đã tạo** bằng GitHub Actions (macOS 15 arm64); ứng dụng bên trong qua 24/24 E2E. Thao tác cài từ DMG chưa thử thủ công. |
+| Bộ cài macOS Intel (DMG) | **Đã tạo** (macOS 15 Intel); 24/24 E2E. |
+| Bộ cài Windows 10/11 x64 (EXE) | **Đã tạo** (Windows Server 2022); 24/24 E2E trên ứng dụng đóng gói. Chạy trình cài NSIS chưa thử thủ công; chưa thử trên Windows 10. |
 | Bản Linux AppImage | Chỉ dùng để kiểm thử. |
 | Ký số Apple / Windows | Chưa có (cần chứng chỉ của KIMCHI MEDIA). Người dùng sẽ thấy cảnh báo Gatekeeper/SmartScreen lần đầu. |
 | FFmpeg LGPL đi kèm | Windows: bản LGPL của BtbN, đã kiểm tra không có --enable-gpl/nonfree. macOS: biên dịch từ mã nguồn FFmpeg 7.1.1 + LAME 3.100 (LGPL). Unit test chạy với chính bản này. |
@@ -21,16 +21,19 @@ Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm
 - Chống Sleep ở Show Mode trên macOS/Windows thật.
 - Kéo thả file từ Finder/Explorer (E2E dùng đường nhập file tương đương, không mô phỏng kéo thả của hệ điều hành).
 
-## C. Tính năng chưa có trong 1.0.0
+## C. Tính năng chưa có trong 1.1.0
 
 - **Ánh xạ MIDI** (bàn MIDI, APC, Launchpad): chưa làm. Stream Deck và bàn phím macro dùng được qua phím tắt.
 - **Tự nhận BPM**: chưa có; BPM nhập tay.
 - **Âm thanh Vỗ tay / Reo hò mẫu**: không kèm (không tự tổng hợp được chân thực và không dùng nguồn có bản quyền). Người dùng tự thêm file vào pad.
-- **Thư viện nhạc mẫu**: không kèm bài nhạc nào (đúng yêu cầu không dùng nhạc có bản quyền).
+- **Nhạc Hiện đại mặc định**: chưa có bài nào (chưa được cung cấp); cấu trúc nhóm đã sẵn sàng. Nhóm Cổ điển có 10 bài do KIMCHI MEDIA cung cấp.
 - Không có hiển thị dạng sóng cho video gốc chưa chuyển đổi (phải chuyển sang âm thanh trước — làm tự động khi nhập).
 - Đổi thư mục nhạc không tự di chuyển file cũ (file cũ vẫn ở chỗ cũ và vẫn phát được).
 
 ## D. Lỗi/hạn chế nhỏ đã biết
+
+- **Bản quyền nhạc mặc định:** 10 bài Cổ điển đi kèm bộ cài do KIMCHI MEDIA cung cấp; quyền sử dụng và phân phối kèm phần mềm thuộc trách nhiệm KIMCHI MEDIA. Lưu ý riêng bản thu "Quốc ca": cần xác nhận nguồn bản thu được phép phân phối.
+- Phân loại 10 bài dựa trên tên file; nên nghe lại và chỉnh danh mục nếu cần (⋯ → Sửa thông tin).
 
 - Ở độ rộng cửa sổ ≤ 1440 px và panel phải rộng, bảng tiết mục cần cuộn ngang để thấy cột Trạng thái; thu hẹp panel phải (kéo mép) để xem đủ.
 - Gói `buffers@0.1.1` (phụ thuộc gián tiếp của thư viện đọc Excel) không khai báo giấy phép trong package.json; được ghi nhận trong THIRD_PARTY_LICENSES.md.

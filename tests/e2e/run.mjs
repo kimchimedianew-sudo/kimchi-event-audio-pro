@@ -276,6 +276,87 @@ await step('Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị 
   assert.ok(rows >= 3, 'history has rows');
 });
 
+await step('Thư viện mặc định: 10 bài Cổ điển có sẵn, tab Hiện đại sẵn sàng, yêu thích', async () => {
+  await win.click('[data-testid=nav-library]');
+  await win.click('[data-testid=group-tab-traditional]');
+  await sleep(300);
+  const tracks = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, source: t.source, group: t.style_group, title: t.title, missing: t.file_missing })));
+  const builtin = tracks.filter((t) => t.source === 'builtin');
+  assert.equal(builtin.length, 10, 'built-in tracks');
+  assert.ok(builtin.every((t) => t.group === 'traditional' && !t.missing && / – Cổ điển 01$/.test(t.title)), 'classic, files present');
+  const shown = await win.$$eval('tr[data-testid^=track-]', (r) => r.length);
+  assert.ok(shown >= 10, 'classic tab lists the tracks');
+  await shot('10-library-classic');
+  await win.click('[data-testid=group-tab-modern]');
+  await win.getByText('NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC', { exact: false }).first().waitFor({ timeout: 3000 });
+  await win.click('[data-testid=group-tab-all]');
+  await win.click(`[data-testid=fav-${builtin[0].id}]`);
+  await waitFor(async () => win.evaluate((id) => window.__kea.state().tracks.find((t) => t.id === id).favorite === 1, builtin[0].id), 3000, 'favorite');
+  assert.notEqual((await S()).A.status, 'playing');
+});
+
+let tplProject = null;
+await step('Tạo dự án mới từ bộ nhạc mẫu', async () => {
+  await win.click('[data-testid=nav-projects]');
+  await win.click('[data-testid=new-project]');
+  await win.fill('[data-testid=project-name]', 'HỘI NGHỊ KHÁCH HÀNG 2027');
+  const val = await win.$eval('[data-testid=project-template]', (sel) => [...sel.options].find((o) => o.text.includes('hội nghị'))?.value);
+  assert.ok(val, 'conference template offered');
+  await win.selectOption('[data-testid=project-template]', val);
+  await win.click('[data-testid=save-project]');
+  await waitFor(async () => (await S()).view === 'cues' && (await S()).cues.length === 6, 5000, 'template applied');
+  const cues = await win.evaluate(() => window.__kea.state().cues);
+  assert.ok(cues.every((c) => c.track_uid && c.file_path), 'linked to the library');
+  tplProject = (await S()).projectId;
+  assert.notEqual((await S()).A.status, 'playing');
+});
+
+await step('Thêm nhạc từ thư viện: chọn nhiều, thêm cuối, chèn, kéo thả — không tự phát', async () => {
+  await win.click('[data-testid=add-from-library]');
+  await win.waitForSelector('[data-testid=lib-picker]');
+  const ids = await win.$$eval('[data-testid^=lp-track-]', (r) => r.map((x) => Number(x.dataset.testid.slice(9))));
+  await win.click(`[data-testid=lp-track-${ids[0]}]`);
+  await win.click(`[data-testid=lp-track-${ids[1]}]`);
+  await win.click('[data-testid=lp-add-end]');
+  await waitFor(async () => (await S()).cues.length === 8, 3000, 'added to end');
+  // insert after the first row
+  const first = (await S()).cues[0].id;
+  await win.click(`tr[data-cue-id="${first}"] td.stt`);
+  await win.click(`[data-testid=lp-track-${ids[2]}]`);
+  await win.click('[data-testid=lp-insert]');
+  await waitFor(async () => (await S()).cues.length === 9, 3000, 'inserted');
+  let cues = await win.evaluate(() => window.__kea.state().cues);
+  const t2 = await win.evaluate((id) => window.__kea.state().tracks.find((t) => t.id === id).uid, ids[2]);
+  assert.equal(cues[1].track_uid, t2, 'inserted after the selected row');
+  // drag a track from the panel onto the 3rd row
+  const target = cues[2].id;
+  await win.dragAndDrop(`[data-testid=lp-track-${ids[3]}]`, `tr[data-cue-id="${target}"] td.stt`);
+  await waitFor(async () => (await S()).cues.length === 10, 3000, 'dropped');
+  cues = await win.evaluate(() => window.__kea.state().cues);
+  const t3 = await win.evaluate((id) => window.__kea.state().tracks.find((t) => t.id === id).uid, ids[3]);
+  assert.equal(cues[3].track_uid, t3, 'dropped after the target row');
+  const stt = await win.$$eval('.cue-row .stt', (els) => els.map((e) => e.textContent.replace('▸', '').trim()));
+  assert.equal(stt.join(','), '01,02,03,04,05,06,07,08,09,10');
+  const s = await S();
+  assert.notEqual(s.A.status, 'playing');
+  assert.notEqual(s.B.status, 'playing');
+  await shot('11-add-from-library');
+});
+
+await step('Bộ nhạc mẫu: lưu từ dự án và mở trình quản lý', async () => {
+  const tp = await invoke('templateFromProject', tplProject, 'Bộ nhạc thử nghiệm E2E');
+  assert.equal(tp.items.length, 10);
+  await win.click('[data-testid=add-from-library]'); // close panel
+  await win.selectOption('[data-testid=apply-template]', 'manage');
+  await win.waitForSelector('[data-testid=tpl-items]');
+  await shot('12-templates');
+  await win.keyboard.press('Escape');
+  // back to the main test project
+  await win.click('[data-testid=nav-projects]');
+  await win.locator('tr', { hasText: 'FUKANG YEAR END PARTY 2026' }).getByRole('button', { name: 'Mở' }).click();
+  await waitFor(async () => (await S()).cues.length === 4, 5000, 'original project reopened');
+});
+
 await step('Chuyển ngôn ngữ sang tiếng Anh', async () => {
   await win.click('button[title=Language]');
   await win.getByText('Music library').first().waitFor({ timeout: 3000 });
