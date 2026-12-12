@@ -1,0 +1,91 @@
+name: Build & test installers
+
+# Runs the automated tests on real Linux, macOS and Windows machines and produces:
+#   - macOS Apple Silicon DMG  (macos-15, arm64)
+#   - macOS Intel DMG          (macos-15-intel, x64)
+#   - Windows 10/11 64-bit EXE (NSIS installer)
+# Installers appear under "Artifacts" on the workflow run page. Push a tag like v1.0.1 to also create a GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build && xvfb-run -a -s "-screen 0 1440x900x24" node tests/e2e/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-screenshots-linux, path: tests/e2e/screenshots }
+
+  installer:
+    needs: test-linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: mac-arm64, ffmpeg: 'bash scripts/build-ffmpeg-mac.sh', dist: 'npx electron-builder --mac dmg --arm64', exe: 'release/mac-arm64/Kimchi Event Audio Pro.app/Contents/MacOS/Kimchi Event Audio Pro' }
+          - { os: macos-15-intel, name: mac-x64, ffmpeg: 'bash scripts/build-ffmpeg-mac.sh', dist: 'npx electron-builder --mac dmg --x64', exe: 'release/mac/Kimchi Event Audio Pro.app/Contents/MacOS/Kimchi Event Audio Pro' }
+          - { os: windows-2022, name: win-x64, ffmpeg: 'node scripts/fetch-ffmpeg.mjs win x64', dist: 'npx electron-builder --win nsis --x64', exe: 'release/win-unpacked/Kimchi Event Audio Pro.exe' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Cache FFmpeg (LGPL)
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: resources/ffmpeg
+          key: ffmpeg-lgpl-${{ matrix.name }}-${{ hashFiles('scripts/build-ffmpeg-mac.sh', 'scripts/fetch-ffmpeg.mjs') }}
+      - name: Get FFmpeg (LGPL)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        shell: bash
+        run: ${{ matrix.ffmpeg }}
+      - name: Unit tests (uses the bundled LGPL FFmpeg)
+        shell: bash
+        run: |
+          export PATH="$PWD/resources/ffmpeg/${{ matrix.name }}:$PATH"
+          npm test
+      - run: npm run build:prod
+      - name: Package installer
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: ${{ matrix.dist }} --publish never
+      - name: End-to-end test on the packaged app
+        shell: bash
+        run: |
+          export PATH="$PWD/resources/ffmpeg/${{ matrix.name }}:$PATH"
+          KEA_APP_EXE="$PWD/${{ matrix.exe }}" node tests/e2e/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-screenshots-${{ matrix.name }}, path: tests/e2e/screenshots }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KimchiEventAudioPro-${{ matrix.name }}
+          path: |
+            release/*.dmg
+            release/*.exe
+          if-no-files-found: error
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.dmg
+            release/*.exe
