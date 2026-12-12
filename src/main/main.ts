@@ -15,6 +15,11 @@ import type { RecoveryState } from '../shared/types';
 import { AUDIO_EXT, VIDEO_EXT } from '../shared/defaults';
 
 const APP_NAME = 'Kimchi Event Audio Pro';
+// fully offline: no Chromium component updates, pings or background network traffic
+app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('disable-background-networking');
+app.commandLine.appendSwitch('no-pings');
+app.commandLine.appendSwitch('disable-domain-reliability');
 app.setName(APP_NAME);
 if (process.env.KEA_DATA_DIR) app.setPath('userData', process.env.KEA_DATA_DIR);
 

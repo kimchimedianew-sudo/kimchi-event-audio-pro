@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-12T15:58:01.224Z",
+  "results": [
+    [
+      "Khởi động: giao diện tiếng Việt, không tự phát nhạc",
+      "PASS"
+    ],
+    [
+      "Tạo dự án sự kiện qua giao diện",
+      "PASS"
+    ],
+    [
+      "Thêm nhiều file (âm thanh + video), video tự chuyển sang MP3",
+      "PASS"
+    ],
+    [
+      "Chọn một dòng KHÔNG phát nhạc",
+      "PASS"
+    ],
+    [
+      "Enter phát tiết mục đang chọn; đồng hồ chạy",
+      "PASS"
+    ],
+    [
+      "Space: Pause / Resume",
+      "PASS"
+    ],
+    [
+      "Phím tắt không kích hoạt khi đang gõ ô tìm kiếm",
+      "PASS"
+    ],
+    [
+      "Deck B nhạc nền + tự giảm âm lượng (ducking) khi Deck A phát",
+      "PASS"
+    ],
+    [
+      "F8 Fade Out dừng Deck A sau thời gian fade; nhạc nền được khôi phục",
+      "PASS"
+    ],
+    [
+      "Soundboard: bấm nút hiệu ứng có sẵn (Drum Roll)",
+      "PASS"
+    ],
+    [
+      "PANIC STOP dừng toàn bộ âm thanh",
+      "PASS"
+    ],
+    [
+      "Kéo thả sắp xếp tiết mục, STT tự cập nhật",
+      "PASS"
+    ],
+    [
+      "Đổi tên hiển thị tiết mục (không đổi file)",
+      "PASS"
+    ],
+    [
+      "Thiết lập Cue: điểm vào/ra, fade, cue point, lưu",
+      "PASS"
+    ],
+    [
+      "Show Mode khóa chỉnh sửa",
+      "PASS"
+    ],
+    [
+      "Kiểm tra trước show (Pre-show check)",
+      "PASS"
+    ],
+    [
+      "Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị được",
+      "PASS"
+    ],
+    [
+      "Chuyển ngôn ngữ sang tiếng Anh",
+      "PASS"
+    ],
+    [
+      "Đóng phần mềm khi đang phát phải hỏi xác nhận",
+      "PASS"
+    ],
+    [
+      "Khôi phục sau sự cố: danh sách phục hồi, KHÔNG tự phát",
+      "PASS"
+    ]
+  ]
+}

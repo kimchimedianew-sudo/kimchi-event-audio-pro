@@ -199,22 +199,23 @@ export function CueListView() {
       )}
 
       <div className="table-wrap">
-        <table className="table cue-table">
+        <table className="table cue-table fixed">
           <thead>
             <tr>
               <th style={{ width: 22 }}></th>
-              <th style={{ width: 40 }}>STT</th>
-              <th>{t('Tên tiết mục', 'Cue')}</th>
-              <th>{t('Biểu diễn / Bộ phận', 'Performer')}</th>
-              <th style={{ width: 92 }}>{t('Loại', 'Type')}</th>
-              <th>{t('File gốc', 'Source file')}</th>
-              <th style={{ width: 62 }}>{t('Thời lượng', 'Length')}</th>
-              <th style={{ width: 58 }}>{t('Âm lượng', 'Vol')}</th>
-              <th style={{ width: 62 }}>{t('Bắt đầu', 'In')}</th>
-              <th style={{ width: 62 }}>{t('Kết thúc', 'Out')}</th>
-              <th style={{ width: 86 }}>{t('Trạng thái', 'Status')}</th>
-              <th>{t('Ghi chú kỹ thuật', 'Tech note')}</th>
-              <th style={{ width: 128 }}></th>
+              <th style={{ width: 44 }}>STT</th>
+              <th style={{ width: 40 }} title={t('Nút phát nhanh', 'Quick play')}>▶</th>
+              <th style={{ width: '24%' }}>{t('Tên tiết mục', 'Cue')}</th>
+              <th style={{ width: '14%' }}>{t('Biểu diễn / Bộ phận', 'Performer')}</th>
+              <th style={{ width: 96 }}>{t('Loại', 'Type')}</th>
+              <th style={{ width: '14%' }}>{t('File gốc', 'Source file')}</th>
+              <th style={{ width: 66 }}>{t('Thời lượng', 'Length')}</th>
+              <th style={{ width: 58 }}>{t('Âm lượng %', 'Vol %')}</th>
+              <th style={{ width: 70 }}>{t('Bắt đầu', 'In')}</th>
+              <th style={{ width: 70 }}>{t('Kết thúc', 'Out')}</th>
+              <th style={{ width: 88 }}>{t('Trạng thái', 'Status')}</th>
+              <th style={{ width: '16%' }}>{t('Ghi chú kỹ thuật', 'Tech note')}</th>
+              <th style={{ width: 92 }}></th>
             </tr>
           </thead>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(e) => void onDragEnd(e)}>
@@ -226,7 +227,7 @@ export function CueListView() {
                     onSelect={select} onUpdate={update} />
                 ))}
                 {!shown.length && (
-                  <tr><td colSpan={13} className="empty">
+                  <tr><td colSpan={14} className="empty">
                     {cues.length ? t('Không có tiết mục phù hợp.', 'No matching cues.') : t('Kéo thả file nhạc hoặc video của chương trình vào đây, hoặc bấm "Thêm file". Video sẽ tự chuyển sang MP3 320 kbps.', 'Drop the show audio/video files here or click "Add files". Videos are converted to MP3 320 kbps automatically.')}
                   </td></tr>
                 )}
@@ -262,6 +263,9 @@ function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSel
       onDoubleClick={() => !locked && useApp.setState({ editCueId: c.id })}>
       <td className="handle" {...(dndDisabled ? {} : { ...attributes, ...listeners })} title={dndDisabled ? '' : t('Kéo để sắp xếp', 'Drag to reorder')}>{dndDisabled ? '' : '⋮⋮'}</td>
       <td className="mono stt">{armed && <span className="armed-dot">▸</span>}{pad2(index + 1)}</td>
+      <td onClick={(e) => e.stopPropagation()}>
+        <button className="btn sm play qp" data-testid={'play-cue-' + c.id} title={t('Phát ngay', 'Play now')} onClick={() => void playCue(c)}>▶</button>
+      </td>
       <td>{locked ? <b>{c.title}</b> : <EditText className="cell-input bold" value={c.title} onCommit={(v) => void onUpdate(c.id, { title: v })} />}
         {c.deck === 'B' && <span className="tag b">B</span>}{c.loop ? <span className="tag">LOOP</span> : null}
       </td>
@@ -295,7 +299,6 @@ function CueRow({ c, index, selected, armed, playing, locked, dndDisabled, onSel
       <td><span className={'status st-' + c.status}>{statusLabel[c.status]}</span></td>
       <td>{locked ? <span className="small">{c.tech_note}</span> : <EditText className="cell-input" value={c.tech_note} onCommit={(v) => void onUpdate(c.id, { tech_note: v })} />}</td>
       <td className="actions" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-        <button className="btn sm play" data-testid={'play-cue-' + c.id} title={t('Phát ngay', 'Play now')} onClick={() => void playCue(c)}>▶</button>
         <button className="btn sm" title={t('Nghe thử (tai nghe)', 'Preview (headphones)')} disabled={!c.file_path} onClick={() => void preview('cue:' + c.id, c.title, c.file_path, c.start_at)}>🎧</button>
         {!locked && <button className="btn sm" title={t('Thiết lập Cue', 'Cue settings')} data-testid={'edit-cue-' + c.id} onClick={() => useApp.setState({ editCueId: c.id })}>⚙</button>}
         {!locked && c.needs_conversion && (

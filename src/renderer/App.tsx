@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  useApp, refreshProjects, refreshLibrary, refreshCues, openProject, toast, confirmDialog, guard, type View, cueToItem,
+  useApp, refreshProjects, refreshLibrary, refreshCues, refreshPages, openProject, toast, confirmDialog, guard, type View, cueToItem,
 } from './store';
 import { api } from './api';
 import { useT } from './i18n';
@@ -35,6 +35,8 @@ export function App() {
 
   // ---------------------------------------------------------------- boot
   useEffect(() => {
+    // read-only hook used by the automated end-to-end tests and for support diagnostics (Ctrl+Shift+I)
+    (window as any).__kea = { state: () => useApp.getState(), refreshCues, refreshLibrary, refreshPages };
     (async () => {
       const [info, settings] = await Promise.all([api.getAppInfo(), api.getSettings()]);
       useApp.setState({ info, settings });
@@ -65,7 +67,7 @@ export function App() {
     };
   }, []);
 
-  // ---------------------------------------------------------------- crash-recovery snapshot (every 2 s)
+  // ---------------------------------------------------------------- crash-recovery snapshot (every 1 s)
   useEffect(() => {
     let last = '';
     const id = setInterval(() => {
@@ -79,7 +81,7 @@ export function App() {
         last = k;
         void api.setRecovery(state);
       }
-    }, 2000);
+    }, 1000);
     return () => clearInterval(id);
   }, []);
 

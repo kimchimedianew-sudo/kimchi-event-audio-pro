@@ -6,3 +6,4 @@ out/
 test-results/
 *.log
 resources/ffmpeg/
+tests/e2e/screenshots/fail-*

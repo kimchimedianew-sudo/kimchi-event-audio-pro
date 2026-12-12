@@ -67,14 +67,21 @@ export class Store {
         );
       }
       const page = this.db.run('INSERT INTO sb_pages(name,project_id,sort) VALUES(?,NULL,0)', ['Hiệu ứng chung']).lastId;
+      const padIds: Record<string, number> = {};
       PAD_GROUPS.forEach((g, i) => {
         const sfx = BUILTIN_SFX[g];
         const file = sfx ? path.join(this.dirs.sfxDir, sfx) : '';
-        this.db.run(
+        padIds[g] = this.db.run(
           'INSERT INTO sb_pads(page_id,idx,label,color,file_path,volume,mode,overlap,duck) VALUES(?,?,?,?,?,?,?,?,1)',
           [page, i, g, PAD_COLORS[i % PAD_COLORS.length], file && fs.existsSync(file) ? file : '', 1, 'once', 'overlay'],
-        );
+        ).lastId;
       });
+      // F5/F6/F7 default to the applause / drum roll / award pads (applause has no built-in file: the user adds one)
+      const slots = DEFAULT_SETTINGS.quickSlots.map((q) => {
+        const g = q.key === 'F5' ? 'Vỗ tay' : q.key === 'F6' ? 'Drum Roll' : q.key === 'F7' ? 'Công bố giải' : null;
+        return g && padIds[g] ? { ...q, target: { kind: 'pad' as const, id: padIds[g] } } : q;
+      });
+      this.db.run("INSERT OR REPLACE INTO settings(key,value) VALUES('s.quickSlots',?)", [JSON.stringify(slots)]);
       this.db.run("INSERT INTO settings(key,value) VALUES('seeded','1')");
     });
   }

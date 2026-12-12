@@ -57,6 +57,10 @@ export function Waveform({ path, position, startAt = 0, endAt = null, cuePoints 
     const x = (t: number) => (t / dur) * w;
     const mid = h / 2;
     const n = peaks.data.length;
+    // display gain: quiet files are scaled up so the shape is always readable
+    let maxPeak = 0;
+    for (const v of peaks.data) if (v > maxPeak) maxPeak = v;
+    const gain = maxPeak > 0 ? Math.min(4, 0.95 / maxPeak) : 1;
     const inX = x(startAt || 0);
     const outX = endAt != null && endAt > 0 ? x(endAt) : w;
     const posX = x(position);
@@ -65,7 +69,7 @@ export function Waveform({ path, position, startAt = 0, endAt = null, cuePoints 
       const b = Math.max(a + 1, Math.floor(((px + 1) / w) * n));
       let m = 0;
       for (let i = a; i < b && i < n; i++) if (peaks.data[i] > m) m = peaks.data[i];
-      const bh = Math.max(1, m * (h - 6));
+      const bh = Math.max(1, Math.min(1, m * gain) * (h - 6));
       const inside = px >= inX && px <= outX;
       g.fillStyle = !inside ? '#334155' : px < posX ? '#22c55e' : '#38bdf8';
       g.fillRect(px, mid - bh / 2, 1, bh);

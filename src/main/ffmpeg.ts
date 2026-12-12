@@ -17,7 +17,8 @@ export function configureFfmpeg(opts: { override?: string; resourcesDir?: string
   if (opts.override) candidates.push(opts.override);
   if (opts.resourcesDir) {
     candidates.push(path.join(opts.resourcesDir, 'ffmpeg', 'ffmpeg' + exe));
-    candidates.push(path.join(opts.resourcesDir, 'ffmpeg', `${process.platform}-${process.arch}`, 'ffmpeg' + exe));
+    const os = process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'win' : 'linux';
+    candidates.push(path.join(opts.resourcesDir, 'ffmpeg', `${os}-${process.arch}`, 'ffmpeg' + exe));
   }
   for (const c of candidates) {
     if (c && fs.existsSync(c)) {

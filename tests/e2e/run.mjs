@@ -1,0 +1,319 @@
+// End-to-end test: launches the real Electron app (built into dist/) and drives the UI with Playwright.
+// Linux CI: run under a virtual display, e.g.  xvfb-run -a node tests/e2e/run.mjs
+import { _electron } from 'playwright';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const SHOTS = path.join(ROOT, 'tests', 'e2e', 'screenshots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'kea-e2e-'));
+const FX = fs.mkdtempSync(path.join(os.tmpdir(), 'kea-e2e-fx-'));
+const electronPath = require('electron');
+
+// ---------- fixtures generated with FFmpeg signal generators (no third-party audio)
+const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args]);
+const F = {
+  a: path.join(FX, 'Nhạc đón đại biểu.mp3'),
+  b: path.join(FX, 'Trao hoa.wav'),
+  c: path.join(FX, 'Nhạc nền tiệc.flac'),
+  v: path.join(FX, 'Video văn nghệ.mp4'),
+};
+ff(['-f', 'lavfi', '-i', 'sine=f=440:d=40', '-ac', '2', '-ar', '48000', '-c:a', 'libmp3lame', '-b:a', '192k', F.a]);
+ff(['-f', 'lavfi', '-i', 'sine=f=660:d=25', '-ac', '2', '-c:a', 'pcm_s16le', F.b]);
+ff(['-f', 'lavfi', '-i', 'sine=f=330:d=60', '-ac', '2', '-c:a', 'flac', F.c]);
+ff(['-f', 'lavfi', '-i', 'testsrc=d=6:s=160x120:r=25', '-f', 'lavfi', '-i', 'sine=f=550:d=6', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', F.v]);
+
+const results = [];
+let app;
+let win;
+
+async function launch() {
+  // KEA_APP_EXE=<path to packaged app executable> tests the installed/packaged build instead of dist/
+  const packaged = process.env.KEA_APP_EXE;
+  app = await _electron.launch({
+    executablePath: packaged || electronPath, args: packaged ? ['--no-sandbox'] : [ROOT, '--no-sandbox'], cwd: ROOT,
+    env: { ...process.env, KEA_DATA_DIR: DATA },
+  });
+  win = await app.firstWindow();
+  win.on('pageerror', (e) => console.log('  [pageerror]', e.message));
+  await win.waitForSelector('.sidebar', { timeout: 30000 });
+}
+const S = () => win.evaluate(() => {
+  const s = window.__kea.state();
+  const e = s.engine.getSnapshot();
+  return {
+    view: s.view, projectId: s.projectId, showMode: s.showMode, sel: s.selectedCueIds, armed: s.armedCueId,
+    cues: s.cues.map((c) => ({ id: c.id, title: c.title, status: c.status, deck: c.deck, needs: c.needs_conversion, file: c.file_path })),
+    A: { status: e.A.status, pos: e.A.position, key: e.A.item?.key ?? null, fading: e.A.fading },
+    B: { status: e.B.status, pos: e.B.position, key: e.B.item?.key ?? null },
+    pads: e.pads, ducking: e.ducking, duckGain: s.engine.B.duck.gain.value,
+  };
+});
+const invoke = (method, ...args) => win.evaluate(([m, a]) => window.kea.invoke(m, a), [method, args]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(fn, ms = 15000, label = 'condition') {
+  const t0 = Date.now();
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() - t0 > ms) throw new Error('timeout waiting for ' + label);
+    await sleep(150);
+  }
+}
+async function step(name, fn) {
+  try {
+    await fn();
+    results.push([name, 'PASS']);
+    console.log('PASS', name);
+  } catch (e) {
+    results.push([name, 'FAIL', e.message]);
+    console.log('FAIL', name, '\n   ', e.message);
+    await win?.screenshot({ path: path.join(SHOTS, 'fail-' + name.replace(/\W+/g, '_').slice(0, 50) + '.png') }).catch(() => {});
+  }
+}
+const shot = (n) => win.screenshot({ path: path.join(SHOTS, n + '.png') });
+
+await launch();
+
+await step('Khởi động: giao diện tiếng Việt, không tự phát nhạc', async () => {
+  await win.getByText('Thư viện nhạc').first().waitFor();
+  const s = await S();
+  assert.notEqual(s.A.status, 'playing');
+  assert.notEqual(s.B.status, 'playing');
+  await shot('01-home');
+});
+
+await step('Tạo dự án sự kiện qua giao diện', async () => {
+  await win.click('[data-testid=nav-projects]');
+  await win.click('[data-testid=new-project]');
+  await win.fill('[data-testid=project-name]', 'FUKANG YEAR END PARTY 2026');
+  await win.click('[data-testid=save-project]');
+  await waitFor(async () => (await S()).view === 'cues', 5000, 'cue view');
+  assert.ok((await S()).projectId);
+});
+
+await step('Thêm nhiều file (âm thanh + video), video tự chuyển sang MP3', async () => {
+  const pid = (await S()).projectId;
+  const r = await invoke('addCuesFromFiles', pid, [F.a, F.b, F.v, F.c], null);
+  assert.equal(r.items.length, 4);
+  await win.evaluate(() => window.__kea.refreshCues());
+  await waitFor(async () => {
+    await win.evaluate(() => window.__kea.refreshCues());
+    return (await S()).cues.every((c) => !c.needs);
+  }, 30000, 'video conversion');
+  const stt = await win.$$eval('.cue-row .stt', (els) => els.map((e) => e.textContent.replace('▸', '').trim()));
+  assert.deepEqual(stt, ['01', '02', '03', '04']);
+  const s = await S();
+  assert.ok(s.cues[2].file.endsWith('.mp3'), 'video converted to mp3');
+  await shot('02-cue-list');
+});
+
+await step('Chọn một dòng KHÔNG phát nhạc', async () => {
+  await win.click('.cue-row:nth-child(2) td.stt');
+  await sleep(600);
+  const s = await S();
+  assert.equal(s.sel.length, 1);
+  assert.notEqual(s.A.status, 'playing');
+});
+
+await step('Enter phát tiết mục đang chọn; đồng hồ chạy', async () => {
+  await win.keyboard.press('Enter');
+  await waitFor(async () => (await S()).A.status === 'playing', 5000, 'playing');
+  const p1 = (await S()).A.pos;
+  await sleep(1500);
+  const s = await S();
+  assert.ok(s.A.pos > p1 + 0.8, `position advanced (${p1} -> ${s.A.pos})`);
+  assert.equal(s.A.key, 'cue:' + s.cues[1].id);
+  assert.equal(s.cues[1].status, 'played', 'auto-marked played');
+  await shot('03-playing');
+});
+
+await step('Space: Pause / Resume', async () => {
+  await win.keyboard.press('Space');
+  await waitFor(async () => (await S()).A.status === 'paused', 3000, 'paused');
+  await sleep(200); // 30 ms anti-click ramp before the element really pauses
+  const p = (await S()).A.pos;
+  await sleep(700);
+  assert.ok(Math.abs((await S()).A.pos - p) < 0.05, 'position frozen while paused');
+  await win.keyboard.press('Space');
+  await waitFor(async () => (await S()).A.status === 'playing', 3000, 'resumed');
+});
+
+await step('Phím tắt không kích hoạt khi đang gõ ô tìm kiếm', async () => {
+  await win.click('[data-testid=cue-search]');
+  await win.keyboard.type('a b');
+  await sleep(300);
+  assert.equal((await S()).A.status, 'playing');
+  await win.fill('[data-testid=cue-search]', '');
+  await win.click('h2');
+});
+
+await step('Deck B nhạc nền + tự giảm âm lượng (ducking) khi Deck A phát', async () => {
+  const s0 = await S();
+  await invoke('updateCue', s0.cues[3].id, { deck: 'B' });
+  await win.evaluate(() => window.__kea.refreshCues());
+  await win.click('[data-testid=play-b]');
+  await waitFor(async () => (await S()).B.status === 'playing', 5000, 'B playing');
+  await sleep(1200);
+  const s = await S();
+  assert.equal(s.A.status, 'playing');
+  assert.ok(s.ducking, 'ducking active');
+  assert.ok(s.duckGain < 0.5, 'deck B gain reduced: ' + s.duckGain);
+});
+
+await step('F8 Fade Out dừng Deck A sau thời gian fade; nhạc nền được khôi phục', async () => {
+  await win.keyboard.press('F8');
+  await waitFor(async () => (await S()).A.fading === 'out', 2000, 'fading');
+  await waitFor(async () => (await S()).A.status === 'ready', 6000, 'stopped after fade');
+  await sleep(1800);
+  const s = await S();
+  assert.ok(!s.ducking);
+  assert.ok(s.duckGain > 0.9, 'deck B restored: ' + s.duckGain);
+});
+
+await step('Soundboard: bấm nút hiệu ứng có sẵn (Drum Roll)', async () => {
+  await win.click('[data-testid=nav-soundboard]');
+  await win.click('[data-testid=pad-2]');
+  await waitFor(async () => (await S()).pads.length > 0, 4000, 'pad playing');
+  await shot('04-soundboard');
+});
+
+await step('PANIC STOP dừng toàn bộ âm thanh', async () => {
+  await win.click('[data-testid=panic]');
+  await sleep(400);
+  const s = await S();
+  assert.notEqual(s.A.status, 'playing');
+  assert.notEqual(s.B.status, 'playing');
+  assert.equal(s.pads.length, 0);
+});
+
+await step('Kéo thả sắp xếp tiết mục, STT tự cập nhật', async () => {
+  await win.click('[data-testid=nav-cues]');
+  const before = (await S()).cues.map((c) => c.id);
+  const h1 = await win.$('.cue-row:nth-child(1) td.handle');
+  const h3 = await win.$('.cue-row:nth-child(3) td.handle');
+  const b1 = await h1.boundingBox();
+  const b3 = await h3.boundingBox();
+  await win.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
+  await win.mouse.down();
+  for (let i = 1; i <= 12; i++) await win.mouse.move(b1.x + b1.width / 2, b1.y + (b3.y - b1.y + 8) * (i / 12) + b1.height / 2, { steps: 2 });
+  await win.mouse.up();
+  await sleep(800);
+  const after = (await S()).cues.map((c) => c.id);
+  assert.notDeepEqual(after, before, 'order changed');
+  assert.equal(after[2], before[0], 'first row moved to position 3');
+  const stt = await win.$$eval('.cue-row .stt', (els) => els.map((e) => e.textContent.replace('▸', '').trim()));
+  assert.deepEqual(stt, ['01', '02', '03', '04']);
+});
+
+await step('Đổi tên hiển thị tiết mục (không đổi file)', async () => {
+  const s0 = await S();
+  const input = await win.$('.cue-row:nth-child(1) input.cell-input.bold');
+  await input.fill('Nhạc mời đại biểu lên sân khấu');
+  await input.press('Enter');
+  await sleep(400);
+  const cues = await invoke('listCues', s0.projectId);
+  assert.equal(cues[0].title, 'Nhạc mời đại biểu lên sân khấu');
+  assert.equal(cues[0].file_path, s0.cues[0].file);
+});
+
+await step('Thiết lập Cue: điểm vào/ra, fade, cue point, lưu', async () => {
+  const s0 = await S();
+  const id = s0.cues[0].id;
+  await win.click(`[data-testid=edit-cue-${id}]`);
+  await win.waitForSelector('[data-testid=cue-title]');
+  await shot('05-cue-editor');
+  await win.click('[data-testid=cue-save]');
+  await invoke('updateCue', id, { start_at: 2, end_at: 6, fade_out: 1, cue_points: [{ time: 3, label: 'Điệp khúc' }] });
+  await win.evaluate(() => window.__kea.refreshCues());
+  await win.click(`[data-testid=play-cue-${id}]`);
+  await waitFor(async () => (await S()).A.status === 'playing', 4000, 'playing');
+  assert.ok((await S()).A.pos >= 1.9, 'starts at in-point');
+  await waitFor(async () => (await S()).A.status === 'ready', 8000, 'stops at out-point (Manual mode)');
+  const s = await S();
+  assert.ok(s.A.pos <= 2.2, 'rewound to in-point after stop');
+});
+
+await step('Show Mode khóa chỉnh sửa', async () => {
+  await win.click('[data-testid=show-mode]');
+  await waitFor(async () => (await S()).showMode, 2000, 'show mode');
+  assert.equal(await win.$('[data-testid=add-files]'), null, 'add files hidden');
+  assert.equal(await win.$('.cue-row input.cell-input'), null, 'inline editing disabled');
+  assert.equal(await win.$('[data-testid=nav-settings]'), null, 'settings hidden');
+  await shot('06-show-mode');
+  await win.click('[data-testid=show-mode]');
+  await win.click('[data-testid=confirm-ok]');
+  await waitFor(async () => !(await S()).showMode, 2000, 'show mode off');
+});
+
+await step('Kiểm tra trước show (Pre-show check)', async () => {
+  await win.click('[data-testid=nav-preshow]');
+  await win.click('[data-testid=run-preshow]');
+  await win.waitForSelector('[data-testid=preshow-overall]', { timeout: 30000 });
+  await waitFor(async () => (await win.$$('.check-item')).length > 5, 30000, 'file checks');
+  await shot('07-preshow');
+});
+
+await step('Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị được', async () => {
+  await invoke('importTracks', [F.a, F.c], [1], 'traditional');
+  await win.evaluate(() => window.__kea.refreshLibrary());
+  for (const v of ['library', 'convert', 'settings', 'history']) {
+    await win.click(`[data-testid=nav-${v}]`);
+    await sleep(500);
+    await shot('08-' + v);
+  }
+  const rows = await win.$$eval('.table tbody tr', (r) => r.length);
+  assert.ok(rows >= 3, 'history has rows');
+});
+
+await step('Chuyển ngôn ngữ sang tiếng Anh', async () => {
+  await win.click('button[title=Language]');
+  await win.getByText('Music library').first().waitFor({ timeout: 3000 });
+  await win.click('button[title=Language]');
+  await win.getByText('Thư viện nhạc').first().waitFor({ timeout: 3000 });
+});
+
+await step('Đóng phần mềm khi đang phát phải hỏi xác nhận', async () => {
+  await win.click('[data-testid=nav-cues]');
+  const s = await S();
+  await win.click(`[data-testid=play-cue-${s.cues[1].id}]`);
+  await waitFor(async () => (await S()).A.status === 'playing', 4000, 'playing');
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+  await win.getByText('Đang phát nhạc!').waitFor({ timeout: 3000 });
+  await win.click('.modal-foot .btn:not(.danger)'); // cancel
+  assert.equal((await S()).A.status, 'playing', 'still playing after cancel');
+});
+
+await step('Khôi phục sau sự cố: danh sách phục hồi, KHÔNG tự phát', async () => {
+  await sleep(4000); // recovery snapshot is written every second
+  const before = await S();
+  console.log('   before kill', new Date().toISOString(), before.A);
+  app.process().kill('SIGKILL');
+  await sleep(800);
+  await launch();
+  await win.waitForSelector('.banner.warn', { timeout: 10000 });
+  await sleep(1500);
+  let s = await S();
+  assert.notEqual(s.A.status, 'playing');
+  assert.equal(s.cues.length, 4);
+  await shot('09-recovery');
+  await win.click('.banner.warn .btn:not(.ghost)');
+  await waitFor(async () => (await S()).A.status === 'ready', 5000, 'prepared');
+  await sleep(800);
+  s = await S();
+  assert.equal(s.A.status, 'ready', 'prepared but not playing');
+  const rec = await win.evaluate(() => window.__kea.state().info.recovery);
+  assert.ok(rec.position >= 2 && Math.abs(s.A.pos - rec.position) < 0.6, `at previous position (saved ${JSON.stringify(rec)}, now ${s.A.pos})`);
+});
+
+await app.close().catch(() => {});
+const failed = results.filter((r) => r[1] === 'FAIL');
+console.log(`\n${results.length - failed.length}/${results.length} kịch bản đạt`);
+fs.writeFileSync(path.join(SHOTS, '..', 'last-result.json'), JSON.stringify({ date: new Date().toISOString(), results }, null, 2));
+process.exit(failed.length ? 1 : 0);

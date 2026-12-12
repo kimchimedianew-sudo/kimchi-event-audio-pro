@@ -302,3 +302,9 @@ select.cell-input { background: var(--bg2); }
   .big-remaining { font-size: 44px; }
   .tbtn { min-width: 38px; padding: 0 7px; }
 }
+
+.table.fixed { table-layout: fixed; min-width: 1080px; }
+.table.fixed td { max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-input { min-width: 0; }
+.btn.qp { width: 30px; padding: 3px 0; }
+.deck .mode { align-self: flex-start; min-width: 140px; }
