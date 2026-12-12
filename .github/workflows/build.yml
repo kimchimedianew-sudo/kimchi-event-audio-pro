@@ -74,7 +74,9 @@ jobs:
           KEA_APP_EXE="$PWD/${{ matrix.exe }}" node tests/e2e/run.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: e2e-screenshots-${{ matrix.name }}, path: tests/e2e/screenshots }
+        with:
+          name: e2e-screenshots-${{ matrix.name }}
+          path: tests/e2e/screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: KimchiEventAudioPro-${{ matrix.name }}
