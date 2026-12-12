@@ -1,0 +1,56 @@
+{
+  "name": "kimchi-event-audio-pro",
+  "version": "1.0.0",
+  "description": "KIMCHI EVENT AUDIO PRO – phần mềm phát nhạc & điều phối âm thanh sự kiện",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:prod": "node scripts/build.mjs --prod",
+    "start": "node scripts/build.mjs && electron .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run tests/unit",
+    "test:e2e": "node scripts/build.mjs && node tests/e2e/run.mjs",
+    "gen:icon": "node scripts/gen-icon.mjs",
+    "gen:sfx": "node scripts/gen-sfx.mjs",
+    "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "dist": "node scripts/build.mjs --prod && electron-builder",
+    "dist:linux": "node scripts/build.mjs --prod && electron-builder --linux AppImage"
+  },
+  "author": {
+    "name": "KIMCHI MEDIA"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "papaparse": "^5.7.1",
+    "sql.js": "^1.17.0",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  },
+  "devDependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.0"
+  },
+  "productName": "Kimchi Event Audio Pro",
+  "private": true
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3d57"/>
+      <stop offset="1" stop-color="#ff8a3d"/>
+    </linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151b28"/>
+      <stop offset="1" stop-color="#070a10"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#d)"/>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="none" stroke="url(#g)" stroke-width="28"/>
+  <!-- K letter built from a stem and two equalizer-like strokes -->
+  <rect x="250" y="250" width="110" height="524" rx="40" fill="url(#g)"/>
+  <path d="M400 512 L640 260 L770 260 L520 512 L770 764 L640 764 Z" fill="url(#g)"/>
+  <!-- sound bars -->
+  <g fill="#ffffff" opacity="0.92">
+    <rect x="690" y="440" width="36" height="144" rx="18"/>
+    <rect x="750" y="400" width="36" height="224" rx="18"/>
+    <rect x="810" y="460" width="36" height="104" rx="18"/>
+  </g>
+</svg>

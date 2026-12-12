@@ -1,0 +1,2 @@
+These sound effects were synthesized mathematically by scripts/gen-sfx.mjs for KIMCHI EVENT AUDIO PRO.
+They contain no third-party recordings and are dedicated to the public domain (CC0).
