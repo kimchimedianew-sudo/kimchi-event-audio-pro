@@ -1,0 +1,85 @@
+# Hướng dẫn sử dụng — KIMCHI EVENT AUDIO PRO
+
+Giao diện mặc định tiếng Việt; nút **EN/VI** trên thanh trên cùng để đổi ngôn ngữ.
+
+## 1. Bố cục màn hình
+
+- **Cột trái**: Trang chủ, Thư viện, Dự án, Danh sách tiết mục (Cue), Soundboard, Chuyển đổi, Lịch sử, Kiểm tra trước sự kiện, Cài đặt.
+- **Giữa**: nội dung trang đang mở.
+- **Phải** (kéo mép để đổi độ rộng): ĐANG PHÁT, TIẾP THEO, ghi chú đạo diễn, dạng sóng, thời gian còn lại cỡ lớn, đồng hồ mức L/R.
+- **Dưới**: điều khiển Deck A (chương trình) và Deck B (nhạc nền), âm lượng tổng, thiết bị đang ra, nút **PANIC STOP**.
+- Màu nút: Xanh = Phát, Vàng = Tạm dừng, Cam = Fade Out, Đỏ = Dừng.
+
+## 2. Thư viện nhạc
+
+- 28 danh mục nghi thức sẵn có (đón khách, khai mạc, trao giải, cắt băng, tri ân…); thêm / đổi tên / xóa danh mục tùy ý.
+- Mỗi bài: phong cách (Truyền thống / Hiện đại–FDI: Corporate, Cinematic, Epic, Inspirational, Technology, Futuristic, Electronic, Luxury, Upbeat, Festival), quốc gia, tâm trạng, BPM (nhập tay), thời lượng (tự đọc).
+- Lọc theo danh mục, phong cách, quốc gia, tâm trạng, BPM, thời lượng; tìm kiếm.
+- Nút ▶ ở mỗi dòng là **nghe thử qua Preview Output**, không ra loa sân khấu.
+- Phần mềm **không kèm bài nhạc có bản quyền** — bạn tự nhập nhạc đã có quyền sử dụng.
+
+## 3. Dự án sự kiện
+
+Tạo dự án: tên, khách hàng, ngày, địa điểm, kỹ thuật phụ trách, ghi chú. Có thể nhân bản dự án (trạng thái tiết mục được đặt lại), đóng gói `.keapack` để mang sang máy khác.
+
+## 4. Danh sách tiết mục (Cue list)
+
+- **Thêm**: nút Thêm file (Ctrl/Cmd+O, chọn nhiều file) hoặc **kéo thả** file từ Finder/Explorer. Video (MP4/MOV/MKV/AVI/WEBM…) và AIFF được tự tách/chuyển sang âm thanh trong nền.
+- Số thứ tự 01, 02… tự đánh; **kéo** dòng để sắp xếp; chèn sau dòng đang chọn; nhân bản; xóa.
+- Đổi **tên hiển thị** (không ảnh hưởng file) hoặc **đổi tên file thật** (chỉ với file nằm trong thư mục nhạc của phần mềm, không đổi khi đang phát).
+- **Thay file** giữ nguyên thông tin tiết mục.
+- Trạng thái: Chờ / Đã phát / Hủy / Hoãn; màu dòng; ghi chú kỹ thuật.
+- Nhập / xuất **Excel (.xlsx)** và **CSV**.
+- Nút ▶ cạnh STT: phát ngay tiết mục đó trên Deck A (nút "phát nhanh").
+
+### Trình sửa tiết mục (Cue editor)
+Điểm vào/ra (In/Out) trên dạng sóng, fade vào/ra, âm lượng riêng, lặp, hành động khi hết bài (dừng / phát tiết mục tiếp / lặp), ghi chú đạo diễn, nhiều điểm cue để nhảy nhanh.
+
+## 5. Điều khiển khi diễn
+
+| Phím | Tác dụng |
+|---|---|
+| Space | Phát / Tạm dừng / Tiếp tục |
+| Enter | Phát tiết mục đang chọn (GO) |
+| ↑ / ↓ | Chọn tiết mục trên / dưới |
+| Ctrl/Cmd + . | Dừng Deck A |
+| Ctrl/Cmd + → / ← | Tiết mục tiếp / trước |
+| F8 / F9 | Fade Out / Fade In |
+| Ctrl/Cmd + R | Phát lại từ đầu |
+| Ctrl/Cmd + L | Bật/tắt lặp |
+| Ctrl/Cmd + M | Tắt tiếng |
+| Ctrl/Cmd + B | Phát/dừng nhạc nền (Deck B) |
+| Shift + Esc | **PANIC STOP** (dừng mọi âm thanh) |
+| F1–F7 | Phím nhanh: đón đại biểu, trao hoa, trao giải, nhạc nền, vỗ tay, trống dồn, công bố giải |
+| Ctrl/Cmd + F / O / S | Tìm / thêm file / lưu |
+
+Tất cả phím đều đổi được trong **Cài đặt → Phím tắt**. Phím điều khiển **không hoạt động khi đang gõ chữ** trong ô nhập. F1–F7 gán bài/pad trong **Cài đặt → Phím nhanh F1–F7**.
+
+**Chế độ Deck A**: Thủ công (mặc định, khuyên dùng cho tiết mục biểu diễn — hết bài thì dừng), Tự phát tiếp, Lặp. **Deck B**: Nhạc nền (mặc định), Thủ công, Lặp; ở chế độ nhạc nền, phát lần lượt bài nhạc nền của dự án hoặc một danh mục thư viện. Khi Deck A hoặc soundboard phát, nhạc nền tự **giảm (ducking)** rồi khôi phục.
+
+**Show Mode** (nút trên thanh trên): khóa chỉnh sửa danh sách, ngăn máy Sleep (khi được cho phép), hỏi xác nhận khi thoát.
+
+**An toàn**: không tự phát khi mở phần mềm, mở dự án, phục hồi sau sự cố hay khi chọn dòng; không xóa/thay file đang phát; cảnh báo sắp hết bài (mặc định 15 giây); cảnh báo thiết bị bị ngắt; hỏi trước khi thoát nếu đang phát.
+
+## 6. Soundboard
+
+16 nhóm hiệu ứng: Vỗ tay, Reo hò, Drum Roll, Công bố giải, Trống chiến thắng, Bùng nổ, Chuyển cảnh, Whoosh, Impact, Riser, Countdown, Game Show, Lucky Draw, Hài hước, Thông báo, Kết thúc. Mỗi pad: file riêng, tên, màu, phím tắt, âm lượng, phát một lần/lặp, chồng tiếng/thay thế. Tạo nhiều trang cho từng chương trình. Bộ cài kèm 14 hiệu ứng tự tổng hợp (CC0); **Vỗ tay và Reo hò cần bạn tự thêm file** (không kèm sẵn).
+
+## 7. Chuyển đổi & xử lý âm thanh
+
+- **Chuyển đổi hàng loạt**: đầu vào MP3/WAV/AAC/M4A/FLAC/OGG/AIFF/MP4/MOV/MKV/AVI/WEBM → MP3 320k 48kHz (mặc định) hoặc WAV 16/24-bit 48kHz. Có tiến độ, giữ nguyên file gốc, tùy chọn thêm vào dự án / thư viện, chạy nền không làm gián đoạn nhạc đang phát. Báo lỗi file hỏng hoặc video không có tiếng.
+- **Xử lý**: cắt đầu/cuối, bỏ khoảng lặng, fade, phân tích âm lượng (LUFS, True Peak, clipping), chuẩn hóa LUFS. **Nghe thử trước khi áp dụng**, có **Hoàn tác**, không bao giờ ghi đè file gốc (tạo phiên bản mới).
+
+## 8. Kiểm tra trước sự kiện
+
+Kiểm tra: file tồn tại & giải mã được, thiết bị Program/Preview, âm lượng tổng, video chưa chuyển đổi, âm lượng bất thường/clipping, tiết mục chưa có file, file ngoài thư mục phần mềm (USB), dung lượng trống, sao lưu gần nhất. Kết quả: **Sẵn sàng / Cảnh báo / Lỗi**.
+
+## 9. Lịch sử, sao lưu, phục hồi sự cố
+
+- **Lịch sử phát**: ghi lại bài, thời điểm, deck; xuất CSV.
+- **Sao lưu**: tự động khi mở + nút Sao lưu ngay; phục hồi từ danh sách hoặc từ file.
+- **Sự cố**: nếu phần mềm bị tắt đột ngột, lần mở sau hiện thanh "Phục hồi": đưa tiết mục và vị trí về chỗ cũ **nhưng không tự phát**.
+
+## 10. Stream Deck / bàn điều khiển
+
+Stream Deck (và các thiết bị gửi phím) dùng được ngay bằng cách gán phím tắt (ví dụ nút "GO" = Enter, "PANIC" = Shift+Esc). Ánh xạ MIDI chưa có trong bản 1.0 (xem GIOI-HAN-VA-LOI-CON-LAI.md).

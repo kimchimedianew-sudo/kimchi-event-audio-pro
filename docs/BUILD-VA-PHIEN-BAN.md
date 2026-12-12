@@ -1,0 +1,70 @@
+# Build, đóng gói và quản lý phiên bản
+
+## 1. Môi trường phát triển
+
+- Node.js 22 LTS trở lên, npm.
+- FFmpeg trên PATH để chạy kiểm thử khi phát triển (bản đi kèm bộ cài do CI chuẩn bị — xem mục 4).
+
+```bash
+npm ci               # cài phụ thuộc (đúng phiên bản trong package-lock.json)
+npm run build        # build main/preload (esbuild) + giao diện (Vite) vào dist/
+npm start            # chạy ứng dụng
+npm run typecheck    # kiểm tra kiểu TypeScript
+npm test             # 18 kiểm thử đơn vị (vitest)
+npm run test:e2e     # 20 kịch bản E2E điều khiển ứng dụng thật (Playwright)
+npm run gen:licenses # cập nhật THIRD_PARTY_LICENSES.md
+```
+
+## 2. Tạo bộ cài — cách khuyến nghị: GitHub Actions
+
+Không thể build bộ cài macOS hợp lệ trên Windows/Linux, nên dự án dùng `.github/workflows/build.yml` chạy trên máy ảo thật của GitHub:
+
+| Job | Máy | Kết quả |
+|---|---|---|
+| test-linux | ubuntu-24.04 | typecheck, unit, E2E (xvfb) |
+| mac-arm64 | macos-15 (Apple Silicon) | `KimchiEventAudioPro-<ver>-mac-arm64.dmg` |
+| mac-x64 | macos-15-intel | `KimchiEventAudioPro-<ver>-mac-x64.dmg` |
+| win-x64 | windows-2022 | `KimchiEventAudioPro-<ver>-win-x64.exe` |
+
+Mỗi job bộ cài: chuẩn bị FFmpeg LGPL → chạy unit test với chính FFmpeg đó → build → đóng gói → **chạy lại 20 kịch bản E2E trên ứng dụng đã đóng gói** → tải lên Artifacts. Chỉ khi tất cả bước xanh thì file mới được coi là đã kiểm tra.
+
+Các bước:
+1. Kết nối GitHub với Claude / tạo repository **private**, đẩy mã nguồn lên nhánh `main`.
+2. Vào tab **Actions** → workflow "Build & test installers" chạy tự động (hoặc bấm *Run workflow*).
+3. Khi xong, tải file trong mục **Artifacts** của lần chạy.
+4. Phát hành chính thức: tạo tag `v1.0.0` → workflow tự tạo GitHub Release kèm 3 bộ cài.
+
+## 3. Build thủ công trên máy thật
+
+macOS (trên máy Mac đúng kiến trúc, hoặc `--x64` / `--arm64`):
+```bash
+npm ci && bash scripts/build-ffmpeg-mac.sh && npm run build:prod
+CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dmg --arm64 --publish never
+```
+Windows (PowerShell):
+```powershell
+npm ci; node scripts/fetch-ffmpeg.mjs win x64; npm run build:prod
+npx electron-builder --win nsis --x64 --publish never
+```
+Kiểm thử bộ cài vừa tạo: `KEA_APP_EXE="<đường dẫn file chạy>" npm run test:e2e`.
+
+## 4. FFmpeg (LGPL)
+
+- Windows/Linux: `scripts/fetch-ffmpeg.mjs` tải bản LGPL của BtbN/FFmpeg-Builds, **kiểm tra** cấu hình không có `--enable-gpl`/`--enable-nonfree` và có libmp3lame, ghi `SOURCE.txt`.
+- macOS: `scripts/build-ffmpeg-mac.sh` biên dịch FFmpeg 7.1.1 + LAME 3.100 tĩnh, cấu hình LGPL, chép văn bản giấy phép, kiểm tra không phụ thuộc thư viện ngoài hệ thống.
+- Kết quả nằm ở `resources/ffmpeg/<os>-<arch>/` và được electron-builder chép vào `Resources/ffmpeg` của ứng dụng.
+
+## 5. Ký số (khuyến nghị trước khi phát hành rộng)
+
+Bản hiện tại không ký số (xem hướng dẫn mở trong HUONG-DAN-CAI-DAT.md). Để bỏ cảnh báo:
+- macOS: tài khoản Apple Developer (99 USD/năm) → chứng chỉ "Developer ID Application" → đặt `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` làm *Secrets* của repo, bỏ `identity: null` trong package.json và bật `notarize`.
+- Windows: chứng chỉ ký mã (OV/EV hoặc Azure Trusted Signing) → `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`.
+
+## 6. Quản lý phiên bản
+
+- Đánh số **SemVer** `MAJOR.MINOR.PATCH` trong `package.json` (`npm version patch|minor|major` tự tạo commit + tag).
+  - PATCH: sửa lỗi, không đổi dữ liệu. MINOR: thêm tính năng, tương thích dữ liệu cũ. MAJOR: thay đổi lớn.
+- Thay đổi cấu trúc CSDL: **chỉ thêm** migration mới vào cuối mảng `MIGRATIONS` trong `src/main/db.ts` (không sửa migration cũ). Lần mở đầu tiên sau cập nhật, phần mềm tự sao lưu rồi nâng cấp.
+- Mỗi giai đoạn ổn định được lưu thành một commit git (lịch sử: Giai đoạn 1 → Giai đoạn 2–4 → CI → tài liệu).
+- Phần mềm **không tự cập nhật**. Cập nhật bằng cách cài đè bộ cài mới khi không có sự kiện; dữ liệu giữ nguyên.
+- Trước sự kiện lớn: chốt một phiên bản đã chạy thử, không cập nhật trong tuần diễn ra sự kiện.

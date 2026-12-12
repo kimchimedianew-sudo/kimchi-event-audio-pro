@@ -14,7 +14,8 @@
     "gen:sfx": "node scripts/gen-sfx.mjs",
     "fetch:ffmpeg": "node scripts/fetch-ffmpeg.mjs",
     "dist": "node scripts/build.mjs --prod && electron-builder",
-    "dist:linux": "node scripts/build.mjs --prod && electron-builder --linux AppImage"
+    "dist:linux": "node scripts/build.mjs --prod && electron-builder --linux AppImage",
+    "gen:licenses": "node scripts/gen-licenses.mjs"
   },
   "author": {
     "name": "KIMCHI MEDIA"
