@@ -27,7 +27,7 @@ const F = {
 ff(['-f', 'lavfi', '-i', 'sine=f=440:d=40', '-ac', '2', '-ar', '48000', '-c:a', 'libmp3lame', '-b:a', '192k', F.a]);
 ff(['-f', 'lavfi', '-i', 'sine=f=660:d=25', '-ac', '2', '-c:a', 'pcm_s16le', F.b]);
 ff(['-f', 'lavfi', '-i', 'sine=f=330:d=60', '-ac', '2', '-c:a', 'flac', F.c]);
-ff(['-f', 'lavfi', '-i', 'testsrc=d=6:s=160x120:r=25', '-f', 'lavfi', '-i', 'sine=f=550:d=6', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', F.v]);
+ff(['-f', 'lavfi', '-i', 'testsrc=d=6:s=160x120:r=25', '-f', 'lavfi', '-i', 'sine=f=550:d=6', '-shortest', '-c:v', 'mpeg4', '-c:a', 'aac', F.v]);
 
 const results = [];
 let app;

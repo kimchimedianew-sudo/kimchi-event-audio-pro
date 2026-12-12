@@ -38,8 +38,8 @@ export function fixtures(dir = tmpDir('kea-fx-')) {
   };
   ff(['-f', 'lavfi', '-i', 'sine=f=440:d=6', '-ac', '2', '-ar', '48000', '-c:a', 'libmp3lame', '-b:a', '192k', f.mp3]);
   ff(['-f', 'lavfi', '-i', 'sine=f=660:d=4', '-ac', '2', '-c:a', 'pcm_s16le', f.wav]);
-  ff(['-f', 'lavfi', '-i', 'testsrc=d=4:s=160x120:r=25', '-f', 'lavfi', '-i', 'sine=f=550:d=4', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', f.video]);
-  ff(['-f', 'lavfi', '-i', 'testsrc=d=2:s=160x120:r=25', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', f.silentVideo]);
+  ff(['-f', 'lavfi', '-i', 'testsrc=d=4:s=160x120:r=25', '-f', 'lavfi', '-i', 'sine=f=550:d=4', '-shortest', '-c:v', 'mpeg4', '-c:a', 'aac', f.video]);
+  ff(['-f', 'lavfi', '-i', 'testsrc=d=2:s=160x120:r=25', '-c:v', 'mpeg4', f.silentVideo]);
   ff(['-f', 'lavfi', '-i', 'sine=f=770:d=3', '-ac', '2', f.aiff]);
   ff(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo:d=2', '-f', 'lavfi', '-i', 'sine=f=500:d=3', '-filter_complex', '[0][1]concat=n=2:v=0:a=1,apad=pad_dur=2', '-c:a', 'pcm_s16le', f.padded]);
   ff(['-f', 'lavfi', '-i', 'sine=f=1000:d=3', '-af', 'volume=12', '-c:a', 'pcm_s16le', f.clip]);
