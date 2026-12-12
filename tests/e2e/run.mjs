@@ -43,6 +43,9 @@ async function launch() {
   win = await app.firstWindow();
   win.on('pageerror', (e) => console.log('  [pageerror]', e.message));
   await win.waitForSelector('.sidebar', { timeout: 30000 });
+  // Same window size on every CI machine (macOS runners have small screens, which makes drag tests auto-scroll).
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.unmaximize(); w.setSize(1440, 900); });
+  await sleep(300);
 }
 const S = () => win.evaluate(() => {
   const s = window.__kea.state();
@@ -200,6 +203,7 @@ await step('Kéo thả sắp xếp tiết mục, STT tự cập nhật', async (
   const h3 = await win.$('.cue-row:nth-child(3) td.handle');
   const b1 = await h1.boundingBox();
   const b3 = await h3.boundingBox();
+  console.log('   drag diag', JSON.stringify({ vp: await win.evaluate(() => [innerWidth, innerHeight]), b1, b3 }));
   await win.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
   await win.mouse.down();
   for (let i = 1; i <= 12; i++) await win.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2 + ((b3.y + b3.height / 2) - (b1.y + b1.height / 2)) * (i / 12), { steps: 2 });
