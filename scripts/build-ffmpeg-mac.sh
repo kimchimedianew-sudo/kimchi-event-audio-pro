@@ -16,6 +16,8 @@ sed -i.bak '/lame_init_old/d' include/libmp3lame.sym || true
 ./configure --prefix="$DEPS" --disable-shared --enable-static --disable-frontend --disable-dependency-tracking
 make -j"$(sysctl -n hw.ncpu)" && make install
 cd "$WORK"
+# Intel Macs need nasm for FFmpeg's x86 assembly (build tool only, not shipped).
+if [ "$(uname -m)" = "x86_64" ] && ! command -v nasm >/dev/null; then brew install nasm; fi
 curl -fsSL -o ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VER.tar.xz"
 tar xf ffmpeg.tar.xz && cd "ffmpeg-$FFMPEG_VER"
 CONF=(--prefix="$WORK/inst" --disable-gpl --disable-nonfree --disable-version3 --enable-static --disable-shared

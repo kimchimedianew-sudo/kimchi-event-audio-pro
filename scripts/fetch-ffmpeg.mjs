@@ -21,7 +21,9 @@ console.log('Downloading', url);
 const res = await fetch(url);
 if (!res.ok) throw new Error(`download failed: HTTP ${res.status}`);
 fs.writeFileSync(archive, Buffer.from(await res.arrayBuffer()));
-execFileSync('tar', ['-xf', archive, '-C', work], { stdio: 'inherit' });
+// On Windows use the system bsdtar (Git Bash's GNU tar treats 'C:' as a remote host).
+const tarBin = process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
+execFileSync(tarBin, ['-xf', archive, '-C', work], { stdio: 'inherit' });
 const dir = fs.readdirSync(work).map((d) => path.join(work, d)).find((d) => fs.statSync(d).isDirectory());
 if (!dir) throw new Error('archive layout unexpected');
 const exe = plat === 'win' ? '.exe' : '';
