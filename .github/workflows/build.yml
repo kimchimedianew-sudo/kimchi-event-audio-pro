@@ -33,6 +33,7 @@ jobs:
 
   installer:
     needs: test-linux
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +69,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: ${{ matrix.dist }} --publish never
       - name: End-to-end test on the packaged app
+        timeout-minutes: 20
         shell: bash
         run: |
           export PATH="$PWD/resources/ffmpeg/${{ matrix.name }}:$PATH"

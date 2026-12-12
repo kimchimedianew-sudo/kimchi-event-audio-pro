@@ -294,9 +294,21 @@ await step('Khôi phục sau sự cố: danh sách phục hồi, KHÔNG tự ph�
   await sleep(4000); // recovery snapshot is written every second
   const before = await S();
   console.log('   before kill', new Date().toISOString(), before.A);
-  app.process().kill('SIGKILL');
-  await sleep(800);
-  await launch();
+  const proc = app.process();
+  const exited = new Promise((r) => (proc.exitCode !== null ? r() : proc.once('exit', r)));
+  if (process.platform === 'win32') {
+    // Simulate a crash of the whole app (main + helper processes), as Task Manager "End task" does.
+    try { execFileSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { proc.kill('SIGKILL'); }
+  } else proc.kill('SIGKILL');
+  await Promise.race([exited, sleep(10000)]);
+  await sleep(1500);
+  for (let attempt = 1; ; attempt++) {
+    try { await launch(); break; } catch (e) {
+      if (attempt >= 3) throw e;
+      console.log('   relaunch retry', attempt, e.message.split('\n')[0]);
+      await sleep(3000);
+    }
+  }
   await win.waitForSelector('.banner.warn', { timeout: 10000 });
   await sleep(1500);
   let s = await S();
@@ -312,7 +324,8 @@ await step('Khôi phục sau sự cố: danh sách phục hồi, KHÔNG tự ph�
   assert.ok(rec.position >= 2 && Math.abs(s.A.pos - rec.position) < 0.6, `at previous position (saved ${JSON.stringify(rec)}, now ${s.A.pos})`);
 });
 
-await app.close().catch(() => {});
+await Promise.race([app.close().catch(() => {}), sleep(15000)]);
+try { app.process().kill('SIGKILL'); } catch {}
 const failed = results.filter((r) => r[1] === 'FAIL');
 console.log(`\n${results.length - failed.length}/${results.length} kịch bản đạt`);
 fs.writeFileSync(path.join(SHOTS, '..', 'last-result.json'), JSON.stringify({ date: new Date().toISOString(), results }, null, 2));
