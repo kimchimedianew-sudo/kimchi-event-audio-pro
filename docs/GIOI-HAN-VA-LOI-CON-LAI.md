@@ -6,13 +6,12 @@ Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Bộ cài macOS Apple Silicon (DMG) | **Chưa tạo.** Môi trường phát triển là Linux, không build/kiểm thử DMG được. Đã có quy trình GitHub Actions tạo và chạy E2E trên macOS 15 — cần kết nối GitHub + repository để chạy. |
-| Bộ cài macOS Intel (DMG) | **Chưa tạo** — như trên (máy ảo macos-15-intel). |
-| Bộ cài Windows 10/11 x64 (EXE) | **Chưa tạo** — như trên (windows-2022). |
-| Bản Linux AppImage | Đã tạo và qua 20/20 E2E — **chỉ dùng để kiểm thử**, không phải sản phẩm bàn giao chính. |
-| Quy trình CI `.github/workflows/build.yml` | Đã viết nhưng **chưa chạy lần nào** (chưa có repository). Lần chạy đầu có thể cần chỉnh nhỏ (ví dụ đường dẫn tải FFmpeg). |
+| Bộ cài macOS Apple Silicon (DMG) | **Đã tạo** bằng GitHub Actions (macOS 15 arm64); ứng dụng bên trong qua 20/20 E2E. Thao tác cài từ DMG chưa thử thủ công. |
+| Bộ cài macOS Intel (DMG) | **Đã tạo** (macOS 15 Intel); 20/20 E2E. |
+| Bộ cài Windows 10/11 x64 (EXE) | **Đã tạo** (Windows Server 2022); 20/20 E2E trên ứng dụng đóng gói. Chạy trình cài NSIS chưa thử thủ công; chưa thử trên Windows 10. |
+| Bản Linux AppImage | Chỉ dùng để kiểm thử. |
 | Ký số Apple / Windows | Chưa có (cần chứng chỉ của KIMCHI MEDIA). Người dùng sẽ thấy cảnh báo Gatekeeper/SmartScreen lần đầu. |
-| FFmpeg LGPL đi kèm | Script tải/biên dịch + kiểm tra cấu hình chỉ chạy trong CI; chưa xác minh được trong môi trường hiện tại. Kiểm thử ở đây dùng FFmpeg của hệ điều hành (không được phân phối). |
+| FFmpeg LGPL đi kèm | Windows: bản LGPL của BtbN, đã kiểm tra không có --enable-gpl/nonfree. macOS: biên dịch từ mã nguồn FFmpeg 7.1.1 + LAME 3.100 (LGPL). Unit test chạy với chính bản này. |
 
 ## B. Chưa kiểm chứng trên phần cứng thật
 
@@ -39,6 +38,5 @@ Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm
 
 ## E. Đề xuất bước tiếp theo
 
-1. Kết nối GitHub, tạo repository private → chạy CI để có 3 bộ cài đã qua E2E.
-2. Chạy danh sách kiểm thử thủ công trong KIEM-THU.md trên 1 Mac + 1 PC Windows với card âm thanh thật.
-3. (Tùy chọn) Mua chứng chỉ ký số; thêm MIDI ở phiên bản 1.1.
+1. Chạy danh sách kiểm thử thủ công trong KIEM-THU.md trên 1 Mac + 1 PC Windows với card âm thanh thật.
+2. (Tùy chọn) Mua chứng chỉ ký số; thêm MIDI ở phiên bản 1.1.

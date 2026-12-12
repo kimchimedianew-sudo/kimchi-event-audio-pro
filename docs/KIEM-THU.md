@@ -50,7 +50,7 @@
 
 Ảnh chụp màn hình lưu ở `tests/e2e/screenshots/`. Đặt `KEA_APP_EXE` để chạy trên ứng dụng đã đóng gói.
 
-## Kết quả đã chạy (12/12/2026, môi trường Linux x64, Electron 45)
+## Kết quả đã chạy (12/12/2026, Electron 45)
 
 | Bộ | Đối tượng | Kết quả |
 |---|---|---|
@@ -58,8 +58,12 @@
 | Unit | mã nguồn | **18/18 PASS** |
 | E2E | bản build `dist/` | **20/20 PASS** |
 | E2E | bản đóng gói Linux (`release/linux-unpacked`, AppImage) | **20/20 PASS** |
-| E2E | DMG macOS arm64 / x64 | **chưa chạy** — cần GitHub Actions (máy Mac) |
-| E2E | EXE Windows x64 | **chưa chạy** — cần GitHub Actions (máy Windows) |
+| Unit (với FFmpeg LGPL đi kèm) | macOS 15 arm64, macOS 15 Intel, Windows Server 2022 (GitHub Actions) | **18/18 PASS** trên cả 3 |
+| E2E | ứng dụng đóng gói macOS arm64 (từ bản build DMG) | **20/20 PASS** |
+| E2E | ứng dụng đóng gói macOS Intel x64 | **20/20 PASS** |
+| E2E | ứng dụng đóng gói Windows x64 (win-unpacked, cùng nội dung với bộ cài NSIS) | **20/20 PASS** |
+
+Ghi chú: E2E trên CI chạy trên thư mục ứng dụng đã đóng gói (`.app` / `win-unpacked`) – chính là nội dung được đưa vào DMG/EXE. Thao tác cài đặt bằng DMG/EXE (kéo vào Applications, chạy trình cài NSIS) chưa được tự động hóa và cần thử thủ công một lần.
 
 Lưu ý: kiểm thử trong container dùng thiết bị âm thanh ảo (đồng hồ âm thanh chạy thật, vị trí phát/fade/ducking đo được), **không có loa/card âm thanh vật lý** — xem GIOI-HAN-VA-LOI-CON-LAI.md.
 
