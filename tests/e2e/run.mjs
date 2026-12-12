@@ -202,7 +202,7 @@ await step('Kéo thả sắp xếp tiết mục, STT tự cập nhật', async (
   const b3 = await h3.boundingBox();
   await win.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
   await win.mouse.down();
-  for (let i = 1; i <= 12; i++) await win.mouse.move(b1.x + b1.width / 2, b1.y + (b3.y - b1.y + 8) * (i / 12) + b1.height / 2, { steps: 2 });
+  for (let i = 1; i <= 12; i++) await win.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2 + ((b3.y + b3.height / 2) - (b1.y + b1.height / 2)) * (i / 12), { steps: 2 });
   await win.mouse.up();
   await sleep(800);
   const after = (await S()).cues.map((c) => c.id);
