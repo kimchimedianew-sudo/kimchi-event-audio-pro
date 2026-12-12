@@ -31,8 +31,9 @@ Mỗi job bộ cài: chuẩn bị FFmpeg LGPL → chạy unit test với chính 
 Các bước:
 1. Kết nối GitHub với Claude / tạo repository **private**, đẩy mã nguồn lên nhánh `main`.
 2. Vào tab **Actions** → workflow "Build & test installers" chạy tự động (hoặc bấm *Run workflow*).
-3. Khi xong, tải file trong mục **Artifacts** của lần chạy.
-4. Phát hành chính thức: tạo tag `v1.0.0` → workflow tự tạo GitHub Release kèm 3 bộ cài.
+3. Khi cả 4 job xanh, workflow tự đăng 3 bộ cài lên **Releases** với tên `v<version trong package.json>` (ví dụ v1.0.0). Nếu chỉ sửa lỗi nhỏ mà không đổi version, các file trong release đó được thay bằng bản mới.
+4. Phiên bản mới: tăng `version` trong package.json (ví dụ 1.0.1) → đẩy lên `main` → có release mới, release cũ giữ nguyên.
+5. Chỉ sửa tài liệu: thêm `[skip ci]` vào nội dung commit để không build lại.
 
 ## 3. Build thủ công trên máy thật
 
