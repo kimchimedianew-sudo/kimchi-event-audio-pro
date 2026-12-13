@@ -15,7 +15,7 @@ Giao diện mặc định tiếng Việt; nút **EN/VI** trên thanh trên cùng
 Từ phiên bản 1.1.0, thư viện có **nhạc mặc định đi kèm bộ cài** (do KIMCHI MEDIA cung cấp), dùng chung cho mọi dự án, chạy offline.
 
 - **3 tab:** TẤT CẢ / NHẠC CỔ ĐIỂN – CLASSIC EVENT MUSIC / NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC. Mỗi bài có nhãn màu Cổ điển/Hiện đại; bài đi kèm bộ cài có thêm nhãn "Mặc định".
-- Nhóm Cổ điển có sẵn 10 bài, tên hiển thị theo mẫu "Nhạc trao hoa – Cổ điển 01"; tên file gốc vẫn được giữ và xem được trong ⋯ → Sửa thông tin. File nhạc gốc **không bị cắt, đổi chất lượng hay sao chép** vào từng dự án.
+- Nhóm Cổ điển có sẵn 11 bài, tên hiển thị theo mẫu "Nhạc trao hoa – Cổ điển 01"; tên file gốc vẫn được giữ và xem được trong ⋯ → Sửa thông tin. File nhạc gốc **không bị cắt, đổi chất lượng hay sao chép** vào từng dự án.
 - Nhóm Hiện đại hiện chưa có nhạc (đã có sẵn cấu trúc); bạn tự thêm khi có nhạc phù hợp.
 - Danh mục theo mục đích (đón khách, tiến vào hội trường, chào cờ – quốc ca, trao hoa, trao quà, trao thưởng, quay số may mắn, chúc mừng sinh nhật, bế mạc… và **"Chờ phân loại"**). Thêm / đổi tên / xóa danh mục tùy ý.
 - Lọc: danh mục, Yêu thích ★, Chưa gán danh mục, phong cách, tâm trạng, BPM, thời lượng; tìm kiếm. Sắp xếp: thứ tự thủ công (kéo thả), tên, thời lượng, mới thêm.

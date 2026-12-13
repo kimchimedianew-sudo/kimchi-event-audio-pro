@@ -3,6 +3,7 @@
   "version": 1,
   "note": "Thư viện nhạc mặc định đóng gói trong bộ cài. Sửa file này rồi chạy: npm run lib:build. Không đổi uid của bài đã phát hành; file âm thanh mới = uid mới.",
   "tracks": [
+    { "uid": "kea.classic.nhac-cho-truoc-su-kien.v1", "file": "classic/nhac-cho-truoc-su-kien.mp3", "original_name": "Nhạc nền chờ trước khi sự kiện bắt đầu.mp3", "title": "Nhạc chờ trước khi sự kiện bắt đầu – Cổ điển 01", "group": "traditional", "categories": ["welcome"] },
     { "uid": "kea.classic.tien-vao-hoi-truong.v1", "file": "classic/tien-vao-hoi-truong.mp3", "original_name": "Nhạc sự kiện BNA C11 - Nhạc tiến vào hội trường.mp3", "title": "Nhạc tiến vào hội trường – Cổ điển 01", "group": "traditional", "categories": ["vip"] },
     { "uid": "kea.classic.quoc-ca-chao-co.v1", "file": "classic/quoc-ca-chao-co.mp3", "original_name": "Nhạc sự kiện - Nhạc quốc ca, nhạc chào cờ.mp3", "title": "Nhạc chào cờ, quốc ca – Cổ điển 01", "group": "traditional", "categories": ["anthem"] },
     { "uid": "kea.classic.gioi-thieu-dai-bieu.v1", "file": "classic/gioi-thieu-dai-bieu.mp3", "original_name": "Nhạc sự kiện BNA C11 - Nhạc giới thiệu đại biểu.mp3", "title": "Nhạc giới thiệu đại biểu – Cổ điển 01", "group": "traditional", "categories": ["intro"] },

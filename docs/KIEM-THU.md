@@ -25,7 +25,7 @@
 
 Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 
-19. Tệp `library.json` khớp đúng 10 file nhạc gốc (mã băm SHA-256, dung lượng)
+19. Tệp `library.json` khớp đúng 11 file nhạc gốc (mã băm SHA-256, dung lượng)
 20. Cài nhạc mặc định vào thư viện (liên kết file, không sao chép)
 21. Sửa/xóa bài mặc định được giữ qua lần khởi động sau; không thêm trùng
 22. Đổi thư mục cài đặt: đường dẫn tự cập nhật
@@ -56,7 +56,7 @@ Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 15. Show Mode khóa chỉnh sửa
 16. Kiểm tra trước sự kiện
 17. Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị
-18. Thư viện mặc định: 10 bài Cổ điển, tab Hiện đại, yêu thích
+18. Thư viện mặc định: 11 bài Cổ điển, tab Hiện đại, yêu thích
 19. Tạo dự án mới từ bộ nhạc mẫu
 20. + THÊM NHẠC TỪ THƯ VIỆN: chọn nhiều, thêm cuối, chèn, kéo thả — không tự phát
 21. Bộ nhạc mẫu: lưu từ dự án, mở trình quản lý
@@ -66,7 +66,7 @@ Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 
 Ảnh chụp màn hình lưu ở `tests/e2e/screenshots/`. Đặt `KEA_APP_EXE` để chạy trên ứng dụng đã đóng gói.
 
-## Kết quả đã chạy (phiên bản 1.1.0, 13/12/2026, Electron 45)
+## Kết quả đã chạy (phiên bản 1.1.1, 13/12/2026, Electron 45)
 
 | Bộ | Đối tượng | Kết quả |
 |---|---|---|

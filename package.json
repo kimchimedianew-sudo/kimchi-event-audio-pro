@@ -1,6 +1,6 @@
 {
   "name": "kimchi-event-audio-pro",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "KIMCHI EVENT AUDIO PRO – phần mềm phát nhạc & điều phối âm thanh sự kiện",
   "main": "dist/main/main.js",
   "scripts": {

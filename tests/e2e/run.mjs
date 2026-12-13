@@ -276,16 +276,16 @@ await step('Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị 
   assert.ok(rows >= 3, 'history has rows');
 });
 
-await step('Thư viện mặc định: 10 bài Cổ điển có sẵn, tab Hiện đại sẵn sàng, yêu thích', async () => {
+await step('Thư viện mặc định: 11 bài Cổ điển có sẵn, tab Hiện đại sẵn sàng, yêu thích', async () => {
   await win.click('[data-testid=nav-library]');
   await win.click('[data-testid=group-tab-traditional]');
   await sleep(300);
   const tracks = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, source: t.source, group: t.style_group, title: t.title, missing: t.file_missing })));
   const builtin = tracks.filter((t) => t.source === 'builtin');
-  assert.equal(builtin.length, 10, 'built-in tracks');
+  assert.equal(builtin.length, 11, 'built-in tracks');
   assert.ok(builtin.every((t) => t.group === 'traditional' && !t.missing && / – Cổ điển 01$/.test(t.title)), 'classic, files present');
   const shown = await win.$$eval('tr[data-testid^=track-]', (r) => r.length);
-  assert.ok(shown >= 10, 'classic tab lists the tracks');
+  assert.ok(shown >= 11, 'classic tab lists the tracks');
   await shot('10-library-classic');
   await win.click('[data-testid=group-tab-modern]');
   await win.getByText('NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC', { exact: false }).first().waitFor({ timeout: 3000 });
