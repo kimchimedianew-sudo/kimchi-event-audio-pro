@@ -102,7 +102,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Kimchi Event Audio Pro ${{ steps.ver.outputs.v }}
           body: |
-            Bộ cài đã qua kiểm thử tự động (unit 18/18, E2E 20/20 trên ứng dụng đóng gói) trên macOS 15 arm64, macOS 15 Intel và Windows Server 2022.
+            Bộ cài đã qua kiểm thử tự động (unit 27/27, E2E 24/24 trên ứng dụng đóng gói) trên macOS 15 arm64, macOS 15 Intel và Windows Server 2022.
             - Mac chip Apple: KimchiEventAudioPro-${{ steps.ver.outputs.v }}-mac-arm64.dmg
             - Mac chip Intel: KimchiEventAudioPro-${{ steps.ver.outputs.v }}-mac-x64.dmg
             - Windows 10/11 64-bit: KimchiEventAudioPro-${{ steps.ver.outputs.v }}-win-x64.exe
