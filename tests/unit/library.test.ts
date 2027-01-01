@@ -28,27 +28,35 @@ function apiFor(store: Store, dir: string) {
 const sha = (p: string) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
 describe('built-in library', () => {
-  it('ships the 11 provided files unchanged, all in the Classic group, with stable ids', () => {
-    expect(manifest.tracks.length).toBe(11);
+  it('ships the 18 provided files unchanged, in the Classic and Modern groups, with stable ids', () => {
+    expect(manifest.tracks.length).toBe(18);
+    expect(manifest.tracks.filter((t: any) => t.group === 'modern').length).toBe(1);
     for (const t of manifest.tracks) {
       const f = path.join(RES, 'library', t.file);
       expect(sha(f)).toBe(t.sha256);
-      expect(t.group).toBe('traditional');
-      expect(t.title).toMatch(/ – Cổ điển \d\d$/);
-      expect(t.uid).toMatch(/^kea\.classic\./);
+      if (t.group === 'traditional') {
+        expect(t.title).toMatch(/ – Cổ điển \d\d$/);
+        expect(t.uid).toMatch(/^kea\.classic\./);
+        expect(t.file).toMatch(/^classic\//);
+      } else {
+        expect(t.group).toBe('modern');
+        expect(t.title).toMatch(/ – Hiện đại \d\d$/);
+        expect(t.uid).toMatch(/^kea\.modern\./);
+        expect(t.file).toMatch(/^modern\//);
+      }
     }
   });
 
   it('installs into a new database with categories, templates and no copies of the audio', async () => {
     const { store } = await makeStore();
     const r = store.syncResources(RES);
-    expect(r.added).toBe(11);
+    expect(r.added).toBe(18);
     const tracks = store.listTracks();
-    expect(tracks.filter((t) => t.source === 'builtin').length).toBe(11);
+    expect(tracks.filter((t) => t.source === 'builtin').length).toBe(18);
     for (const t of tracks) {
       expect(t.file_path.startsWith(path.join(RES, 'library'))).toBe(true); // linked, not copied
       expect(t.file_missing).toBe(false);
-      expect(t.original_name).toMatch(/^Nhạc .*\.mp3$/);
+      expect(t.original_name).toMatch(/\.mp3$/i);
       expect(t.category_ids.length).toBeGreaterThan(0);
     }
     const flowers = store.categoryByKey('flowers')!;
@@ -60,7 +68,7 @@ describe('built-in library', () => {
     expect(fs.readdirSync(store.dirs.mediaDir).length).toBe(0);
     // second start: nothing duplicated
     expect(store.syncResources(RES).added).toBe(0);
-    expect(store.listTracks().length).toBe(11);
+    expect(store.listTracks().length).toBe(18);
     expect(store.listTemplates().length).toBe(4);
   });
 
@@ -126,7 +134,7 @@ describe('library in projects', () => {
     expect(store.listCues(a.id).map((c) => c.track_uid)).toEqual([tr.uid, q.uid, tr.uid]);
     // deleting the project keeps the library and its files
     await api.deleteProject(a.id);
-    expect(store.listTracks().length).toBe(11);
+    expect(store.listTracks().length).toBe(18);
     expect(fs.existsSync(tr.file_path)).toBe(true);
   });
 
@@ -195,19 +203,19 @@ describe('library updates', () => {
     // export the user's music + templates, import into another computer
     const pack = path.join(tmpDir(), 'thu-vien.kealib');
     const ex = await api.exportLibraryPack(pack, { includeBuiltinFiles: false });
-    expect(ex.tracks).toBe(13);
+    expect(ex.tracks).toBe(20);
     const other = await makeStore();
     other.store.syncResources(RES);
     const api2 = apiFor(other.store, other.dir);
     const im = await api2.importLibraryPack(pack);
     expect(im.added).toBe(2);
-    expect(im.duplicates.length).toBe(11); // built-in tracks already present
+    expect(im.duplicates.length).toBe(18); // built-in tracks already present
     const t2 = other.store.listTracks().find((t) => t.hash === sha(fx.mp3))!;
     expect(t2.style_group).toBe('traditional');
     expect(t2.favorite).toBe(1);
     const again = await api2.importLibraryPack(pack);
     expect(again.added).toBe(0);
-    expect(other.store.listTracks().length).toBe(13);
+    expect(other.store.listTracks().length).toBe(20);
   });
 
   it('project packages reuse audio the target computer already has', async () => {
@@ -268,12 +276,12 @@ describe('upgrade from version 1.0', () => {
     expect(mine.source).toBe('user');
     expect(mine.uid).toMatch(/^user-/);
     expect(mine.category_ids).toEqual(expect.arrayContaining([store.categoryByKey('flowers')!.id]));
-    expect(store.listTracks().filter((t) => t.source === 'builtin').length).toBe(11);
+    expect(store.listTracks().filter((t) => t.source === 'builtin').length).toBe(18);
     // restarting does not re-run the category upgrade or duplicate anything
     const n = store.listCategories().length;
     const store2 = new Store(db, store.dirs);
     store2.syncResources(RES);
     expect(store2.listCategories().length).toBe(n);
-    expect(store2.listTracks().length).toBe(12);
+    expect(store2.listTracks().length).toBe(19);
   });
 });

@@ -276,19 +276,25 @@ await step('Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị 
   assert.ok(rows >= 3, 'history has rows');
 });
 
-await step('Thư viện mặc định: 11 bài Cổ điển có sẵn, tab Hiện đại sẵn sàng, yêu thích', async () => {
+await step('Thư viện mặc định: 17 bài Cổ điển + 1 bài Hiện đại có sẵn, yêu thích', async () => {
   await win.click('[data-testid=nav-library]');
   await win.click('[data-testid=group-tab-traditional]');
   await sleep(300);
   const tracks = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, source: t.source, group: t.style_group, title: t.title, missing: t.file_missing })));
   const builtin = tracks.filter((t) => t.source === 'builtin');
-  assert.equal(builtin.length, 11, 'built-in tracks');
-  assert.ok(builtin.every((t) => t.group === 'traditional' && !t.missing && / – Cổ điển 01$/.test(t.title)), 'classic, files present');
+  assert.equal(builtin.length, 18, 'built-in tracks');
+  assert.ok(builtin.every((t) => !t.missing), 'files present');
+  const classic = builtin.filter((t) => t.group === 'traditional');
+  const modern = builtin.filter((t) => t.group === 'modern');
+  assert.equal(classic.length, 17, 'classic tracks');
+  assert.equal(modern.length, 1, 'modern tracks');
+  assert.ok(classic.every((t) => / – Cổ điển \d\d$/.test(t.title)) && modern.every((t) => / – Hiện đại \d\d$/.test(t.title)), 'display names');
   const shown = await win.$$eval('tr[data-testid^=track-]', (r) => r.length);
-  assert.ok(shown >= 11, 'classic tab lists the tracks');
+  assert.ok(shown >= 17, 'classic tab lists the tracks');
   await shot('10-library-classic');
   await win.click('[data-testid=group-tab-modern]');
-  await win.getByText('NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC', { exact: false }).first().waitFor({ timeout: 3000 });
+  await win.locator(`tr[data-testid=track-${modern[0].id}]`).waitFor({ timeout: 3000 });
+  assert.equal(await win.locator(`tr[data-testid=track-${classic[0].id}]`).count(), 0, 'modern tab hides classic tracks');
   await win.click('[data-testid=group-tab-all]');
   await win.click(`[data-testid=fav-${builtin[0].id}]`);
   await waitFor(async () => win.evaluate((id) => window.__kea.state().tracks.find((t) => t.id === id).favorite === 1, builtin[0].id), 3000, 'favorite');

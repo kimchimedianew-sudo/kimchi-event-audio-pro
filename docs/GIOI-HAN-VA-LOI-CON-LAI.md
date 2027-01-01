@@ -1,4 +1,4 @@
-# Giới hạn và lỗi còn lại — phiên bản 1.1.1
+# Giới hạn và lỗi còn lại — phiên bản 1.2.0
 
 Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm chứng được** trong môi trường phát triển hiện tại.
 
@@ -26,13 +26,13 @@ Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm
 - **Ánh xạ MIDI** (bàn MIDI, APC, Launchpad): chưa làm. Stream Deck và bàn phím macro dùng được qua phím tắt.
 - **Tự nhận BPM**: chưa có; BPM nhập tay.
 - **Âm thanh Vỗ tay / Reo hò mẫu**: không kèm (không tự tổng hợp được chân thực và không dùng nguồn có bản quyền). Người dùng tự thêm file vào pad.
-- **Nhạc Hiện đại mặc định**: chưa có bài nào (chưa được cung cấp); cấu trúc nhóm đã sẵn sàng. Nhóm Cổ điển có 11 bài do KIMCHI MEDIA cung cấp.
+- **Nhạc mặc định**: Cổ điển 17 bài, Hiện đại 1 bài, do KIMCHI MEDIA cung cấp. Nhóm và danh mục của các bài được chọn dựa trên tên file; nên nghe lại và chỉnh nếu cần.
 - Không có hiển thị dạng sóng cho video gốc chưa chuyển đổi (phải chuyển sang âm thanh trước — làm tự động khi nhập).
 - Đổi thư mục nhạc không tự di chuyển file cũ (file cũ vẫn ở chỗ cũ và vẫn phát được).
 
 ## D. Lỗi/hạn chế nhỏ đã biết
 
-- **Bản quyền nhạc mặc định:** 11 bài Cổ điển đi kèm bộ cài do KIMCHI MEDIA cung cấp; quyền sử dụng và phân phối kèm phần mềm thuộc trách nhiệm KIMCHI MEDIA. Lưu ý riêng bản thu "Quốc ca": cần xác nhận nguồn bản thu được phép phân phối.
+- **Bản quyền nhạc mặc định:** 18 bài nhạc đi kèm bộ cài do KIMCHI MEDIA cung cấp; quyền sử dụng và phân phối kèm phần mềm thuộc trách nhiệm KIMCHI MEDIA. Lưu ý riêng bản thu "Quốc ca": cần xác nhận nguồn bản thu được phép phân phối.
 - Phân loại các bài dựa trên tên file; nên nghe lại và chỉnh danh mục nếu cần (⋯ → Sửa thông tin).
 
 - Ở độ rộng cửa sổ ≤ 1440 px và panel phải rộng, bảng tiết mục cần cuộn ngang để thấy cột Trạng thái; thu hẹp panel phải (kéo mép) để xem đủ.

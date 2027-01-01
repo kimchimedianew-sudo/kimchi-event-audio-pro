@@ -334,9 +334,9 @@ export function LibraryView() {
                 <th style={{ width: 28 }}><input type="checkbox" checked={sel.length > 0 && sel.length === list.length} onChange={(e) => setSel(e.target.checked ? list.map((x) => x.id) : [])} /></th>
                 <th style={{ width: 28 }} title={t('Yêu thích', 'Favorite')}>★</th>
                 <th>{t('Tên bài nhạc', 'Title')}</th>
-                <th style={{ width: 160 }}>{t('Phong cách', 'Style')}</th>
+                <th style={{ width: 140 }}>{t('Phong cách', 'Style')}</th>
                 <th style={{ width: 70 }}>{t('Thời lượng', 'Length')}</th>
-                <th>{t('Mục đích sử dụng', 'Purpose')}</th>
+                <th style={{ width: 190 }}>{t('Mục đích sử dụng', 'Purpose')}</th>
                 <th style={{ width: 215 }}></th>
               </tr>
             </thead>

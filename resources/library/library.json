@@ -146,6 +146,97 @@
       "sha256": "03cb8c972924c3ec2e2751e3dfbfbd70029752c46faac0c2a034bce37bb87339",
       "size": 2381156,
       "duration": 148.793469
+    },
+    {
+      "uid": "kea.classic.moi-dai-bieu-len-san-khau-1.v1",
+      "file": "classic/moi-dai-bieu-len-san-khau-1.mp3",
+      "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU1.mp3",
+      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "onstage"
+      ],
+      "sha256": "d193707282bf4c38c01aabbb890e78b7fd52432cf4882ee3d6e7f7d102a86a5e",
+      "size": 3242362,
+      "duration": 81.031837
+    },
+    {
+      "uid": "kea.classic.moi-dai-bieu-len-san-khau-2.v1",
+      "file": "classic/moi-dai-bieu-len-san-khau-2.mp3",
+      "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU2.mp3",
+      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 02",
+      "group": "traditional",
+      "categories": [
+        "onstage"
+      ],
+      "sha256": "1497a6f7913c4f849bf2efefe6b55648a7be6905738e34c90cc836ef4826cbe6",
+      "size": 3843178,
+      "duration": 96.052245
+    },
+    {
+      "uid": "kea.classic.moi-dai-bieu-len-san-khau-3.v1",
+      "file": "classic/moi-dai-bieu-len-san-khau-3.mp3",
+      "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU3.mp3",
+      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 03",
+      "group": "traditional",
+      "categories": [
+        "onstage"
+      ],
+      "sha256": "c1aff59242b4947d6da3be0b0e0e4c770c62cb71b1fbb9ab3e54b65b5d2a7884",
+      "size": 3602852,
+      "duration": 90.044082
+    },
+    {
+      "uid": "kea.classic.gioi-thieu-dai-bieu-2.v1",
+      "file": "classic/gioi-thieu-dai-bieu-2.mp3",
+      "original_name": "NHẠC GIỚI THIỆU ĐẠI BIỂU.mp3",
+      "title": "Nhạc giới thiệu đại biểu – Cổ điển 02",
+      "group": "traditional",
+      "categories": [
+        "intro"
+      ],
+      "sha256": "dfc8a90e95d88338037dd55dfdbe5fd4e09cd7c61b4f265a4656f46b96455eca",
+      "size": 2032370,
+      "duration": 50.782041
+    },
+    {
+      "uid": "kea.classic.mc-ra-san-khau-sau-tiet-muc.v1",
+      "file": "classic/mc-ra-san-khau-sau-tiet-muc.mp3",
+      "original_name": "Nhac MC ra sân khấu khi két thúc tiết mục biêu diễn.mp3",
+      "title": "Nhạc MC ra sân khấu sau tiết mục biểu diễn – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "mc"
+      ],
+      "sha256": "97193e6f502a94a495869bc053462ef577802404e0e54452f507937705cad22f",
+      "size": 2907241,
+      "duration": 90.723281
+    },
+    {
+      "uid": "kea.classic.key-moment-cuoi.v1",
+      "file": "classic/key-moment-cuoi.mp3",
+      "original_name": "Nhạc Keyoment cuối.mp3",
+      "title": "Nhạc Key Moment cuối chương trình – Cổ điển 01",
+      "group": "traditional",
+      "categories": [
+        "keymoment"
+      ],
+      "sha256": "58fe7a5bcc25c42d8bf5d72dfcae3324157c4403191c5928bd94efb502da3bba",
+      "size": 1242092,
+      "duration": 38.687375
+    },
+    {
+      "uid": "kea.modern.nen-cho-livestream-fashion-chill-trap-rnb.v1",
+      "file": "modern/nen-cho-livestream-fashion-chill-trap-rnb.mp3",
+      "original_name": "nhạc nền chờ livestream Fashion Chill Trap RB.mp3",
+      "title": "Nhạc nền chờ livestream (Fashion Chill Trap R&B) – Hiện đại 01",
+      "group": "modern",
+      "categories": [
+        "welcome"
+      ],
+      "sha256": "15c9e64f5b549d864bd7d4ea8eac640481cdc972f84c11a2081a636578e65467",
+      "size": 2882707,
+      "duration": 180.140408
     }
   ],
   "templates": [
