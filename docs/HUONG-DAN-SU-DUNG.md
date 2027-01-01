@@ -35,6 +35,20 @@ Từ phiên bản 1.1.0, thư viện có **nhạc mặc định đi kèm bộ c�
 - Một bài có thể dùng nhiều lần trong cùng dự án. Đổi tên hiển thị, in/out, fade… trong dự án **không ảnh hưởng** bài gốc trong thư viện.
 - Chọn hoặc thêm nhạc **không bao giờ tự phát**.
 
+## 2b. Nhạc nghi thức (ô lớn, bấm là phát)
+
+Mục **Nhạc nghi thức** ở thanh bên trái dành cho lúc đang diễn, khi cần phát nhanh một bài nghi thức:
+
+- Màn hình chỉ có 2 mục lớn: **NHẠC CỔ ĐIỂN** và **NHẠC HIỆN ĐẠI**. Bấm vào một mục để hiện các ô lớn.
+- Mỗi ô ghi rõ mục đích (ví dụ "Nhạc mời đại biểu lên sân khấu"), số thứ tự bài (01, 02…) và thời lượng. Các ô xếp theo thứ tự nghi thức.
+- **Bấm một ô là phát ngay ra loa sân khấu (Deck A).** Ô đang phát có viền xanh, thanh tiến trình và thời gian còn lại.
+- Đang phát mà bấm **ô khác**: nhạc cũ nhỏ dần và chuyển mượt sang bài mới (crossfade), không bị ngắt đột ngột.
+- Bấm lại **đúng ô đang phát**: không có gì xảy ra (để lỡ bấm hai lần cũng không làm dừng hay phát lại từ đầu).
+- Muốn dừng: bấm nút cam **FADE OUT** (nhạc nhỏ dần rồi tắt), hoặc nút Dừng / PANIC STOP như bình thường.
+- Hết bài thì dừng, không tự chuyển sang bài khác.
+- Mở mục này hoặc chọn nhóm **không bao giờ tự phát nhạc**. Dùng được cả khi đang bật Show Mode.
+- Nhạc bạn tự thêm vào thư viện cũng hiện thành ô trong nhóm Cổ điển/Hiện đại tương ứng.
+
 ## 3. Dự án sự kiện
 
 Tạo dự án: tên, khách hàng, ngày, địa điểm, kỹ thuật phụ trách, ghi chú. Có thể nhân bản dự án (trạng thái tiết mục được đặt lại), đóng gói `.keapack` để mang sang máy khác.

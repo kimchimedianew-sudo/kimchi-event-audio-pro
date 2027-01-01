@@ -14,6 +14,7 @@ import { RightPanel } from './components/RightPanel';
 import { Modal, useEngine } from './components/ui';
 import { HomeView } from './views/Home';
 import { LibraryView } from './views/Library';
+import { RitualView } from './views/Ritual';
 import { ProjectsView } from './views/Projects';
 import { CueListView } from './views/CueList';
 import { SoundboardView } from './views/Soundboard';
@@ -202,6 +203,7 @@ function renderView(v: View) {
   switch (v) {
     case 'home': return <HomeView />;
     case 'library': return <LibraryView />;
+    case 'ritual': return <RitualView />;
     case 'projects': return <ProjectsView />;
     case 'cues': return <CueListView />;
     case 'soundboard': return <SoundboardView />;
@@ -254,6 +256,7 @@ function Sidebar() {
   const running = jobs.filter((j) => j.status === 'running' || j.status === 'queued').length;
   const items: [View, string, string, boolean][] = [
     ['home', '⌂', t('Trang chủ', 'Home'), true],
+    ['ritual', '▣', t('Nhạc nghi thức', 'Ceremony music'), true],
     ['library', '♫', t('Thư viện nhạc', 'Music library'), true],
     ['projects', '▦', t('Dự án sự kiện', 'Event projects'), !showMode],
     ['cues', '☰', t('Danh sách tiết mục', 'Cue list'), true],

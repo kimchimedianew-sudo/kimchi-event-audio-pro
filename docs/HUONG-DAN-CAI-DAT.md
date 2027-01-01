@@ -1,14 +1,14 @@
 # Hướng dẫn cài đặt — KIMCHI EVENT AUDIO PRO
 
-Phiên bản: 1.2.0 · Nhà phát triển: KIMCHI MEDIA
+Phiên bản: 1.3.0 · Nhà phát triển: KIMCHI MEDIA
 
 ## 1. Chọn đúng file cài đặt
 
 | Máy | File | Ghi chú |
 |---|---|---|
-| Mac chip Apple (M1/M2/M3/M4…) | `KimchiEventAudioPro-1.2.0-mac-arm64.dmg` | Xem chip tại menu Apple → Giới thiệu máy Mac → "Chip" |
-| Mac chip Intel | `KimchiEventAudioPro-1.2.0-mac-x64.dmg` | Mục "Bộ xử lý" ghi Intel |
-| Windows 10/11 64-bit | `KimchiEventAudioPro-1.2.0-win-x64.exe` | Bộ cài NSIS, chọn được thư mục cài |
+| Mac chip Apple (M1/M2/M3/M4…) | `KimchiEventAudioPro-1.3.0-mac-arm64.dmg` | Xem chip tại menu Apple → Giới thiệu máy Mac → "Chip" |
+| Mac chip Intel | `KimchiEventAudioPro-1.3.0-mac-x64.dmg` | Mục "Bộ xử lý" ghi Intel |
+| Windows 10/11 64-bit | `KimchiEventAudioPro-1.3.0-win-x64.exe` | Bộ cài NSIS, chọn được thư mục cài |
 
 Các file này do quy trình build tự động (GitHub Actions) tạo ra — xem `BUILD-VA-PHIEN-BAN.md`. Phần mềm không cần Internet, không cần đăng nhập.
 
@@ -26,7 +26,7 @@ Yêu cầu tối thiểu: macOS 11 trở lên hoặc Windows 10 64-bit; RAM 4 GB
 
 ## 3. Cài trên Windows
 
-1. Chạy `KimchiEventAudioPro-1.2.0-win-x64.exe`.
+1. Chạy `KimchiEventAudioPro-1.3.0-win-x64.exe`.
 2. Bản hiện tại **chưa ký số** nên Windows SmartScreen có thể hiện "Windows đã bảo vệ máy tính của bạn": bấm **Thông tin thêm (More info)** → **Vẫn chạy (Run anyway)**.
 3. Chọn ngôn ngữ trình cài đặt, thư mục cài → **Cài đặt**. Có lối tắt trên Desktop và Start Menu.
 4. Gỡ cài đặt: Cài đặt Windows → Ứng dụng → Kimchi Event Audio Pro → Gỡ. Dữ liệu người dùng (dự án, thư viện) **không bị xóa** khi gỡ.

@@ -363,6 +363,39 @@ await step('Bộ nhạc mẫu: lưu từ dự án và mở trình quản lý', a
   await waitFor(async () => (await S()).cues.length === 4, 5000, 'original project reopened');
 });
 
+await step('Nhạc nghi thức: 2 mục Cổ điển/Hiện đại, ô lớn bấm là phát, bấm lại không dừng', async () => {
+  await win.click('[data-testid=nav-ritual]');
+  await win.locator('[data-testid=ritual-group-traditional]').waitFor({ timeout: 3000 });
+  assert.equal(await win.locator('[data-testid=ritual-grid]').count(), 0, 'no tiles before a section is chosen');
+  assert.notEqual((await S()).A.status, 'playing', 'opening the view plays nothing');
+  await win.click('[data-testid=ritual-group-traditional]');
+  const tiles = await win.$$eval('[data-testid^=ritual-tile-]', (r) => r.map((x) => Number(x.dataset.testid.slice(12))));
+  const state = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, g: t.style_group })));
+  assert.equal(tiles.length, state.filter((x) => x.g === 'traditional').length, 'one tile per classic track');
+  assert.ok(tiles.length >= 17, 'classic tiles');
+  const builtinIds = await win.evaluate(() => window.__kea.state().tracks.filter((t) => t.source === 'builtin' && t.style_group === 'traditional').map((t) => t.id));
+  const [t1, t2] = tiles.filter((id) => builtinIds.includes(id));
+  await win.click(`[data-testid=ritual-tile-${t1}]`);
+  await waitFor(async () => { const a = (await S()).A; return a.status === 'playing' && a.key === 'track:' + t1; }, 5000, 'tile plays on Deck A');
+  await sleep(1200);
+  const p1 = (await S()).A.pos;
+  await win.click(`[data-testid=ritual-tile-${t1}]`); // clicking the playing tile again must not stop or restart it
+  await sleep(600);
+  const s1 = await S();
+  assert.equal(s1.A.status, 'playing');
+  assert.equal(s1.A.key, 'track:' + t1);
+  assert.ok(s1.A.pos > p1, `kept playing (${p1} -> ${s1.A.pos})`);
+  await shot('13-ceremony-tiles');
+  await win.click(`[data-testid=ritual-tile-${t2}]`);
+  await waitFor(async () => { const a = (await S()).A; return a.status === 'playing' && a.key === 'track:' + t2; }, 8000, 'switches to the second tile');
+  await win.click('[data-testid=ritual-group-modern]');
+  const modernTiles = await win.$$eval('[data-testid^=ritual-tile-]', (r) => r.length);
+  assert.equal(modernTiles, state.filter((x) => x.g === 'modern').length, 'modern tiles');
+  assert.ok(modernTiles >= 1);
+  await win.click('[data-testid=ritual-fade]');
+  await waitFor(async () => (await S()).A.status !== 'playing', 15000, 'fade out stops');
+});
+
 await step('Chuyển ngôn ngữ sang tiếng Anh', async () => {
   await win.click('button[title=Language]');
   await win.getByText('Music library').first().waitFor({ timeout: 3000 });

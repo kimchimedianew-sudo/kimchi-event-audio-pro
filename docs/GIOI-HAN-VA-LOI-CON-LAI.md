@@ -1,4 +1,4 @@
-# Giới hạn và lỗi còn lại — phiên bản 1.2.0
+# Giới hạn và lỗi còn lại — phiên bản 1.3.0
 
 Báo cáo trung thực những gì **chưa làm được** hoặc **chưa kiểm chứng được** trong môi trường phát triển hiện tại.
 

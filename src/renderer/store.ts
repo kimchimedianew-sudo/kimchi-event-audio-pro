@@ -5,7 +5,7 @@ import type {
 import { api, mediaUrl } from './api';
 import type { AudioEngine, PlayItem } from './audio/engine';
 
-export type View = 'home' | 'library' | 'projects' | 'cues' | 'soundboard' | 'convert' | 'settings' | 'preshow' | 'history';
+export type View = 'home' | 'library' | 'ritual' | 'projects' | 'cues' | 'soundboard' | 'convert' | 'settings' | 'preshow' | 'history';
 
 export interface Toast {
   id: number;

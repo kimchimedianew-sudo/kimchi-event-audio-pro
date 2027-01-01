@@ -69,6 +69,8 @@ async function markPlayedAndArmNext(cueId: number) {
 
 function nextItem(deck: DeckName, cur: PlayItem | null): PlayItem | null {
   if (deck === 'A') {
+    // a library track / ceremony tile never chains into the project's cue list
+    if (cur && cur.cueId == null) return null;
     const n = nextReadyCue(cur?.cueId ?? null, 'A');
     return n ? cueToItem(n) : null;
   }
