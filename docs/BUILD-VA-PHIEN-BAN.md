@@ -80,6 +80,7 @@ Nhạc mặc định nằm trong `resources/library/` và được đóng gói v
 4. Tăng phiên bản trong `package.json`, commit, đẩy lên `main` → CI tạo bộ cài mới.
 
 Quy tắc an toàn khi cập nhật:
+- **Đổi nhóm / tên / danh mục của bài đã phát hành:** sửa giá trị mới trong `library.source.json` và ghi giá trị cũ vào `formerly` (ví dụ `"formerly": {"title": ["…– Cổ điển 01"], "group": ["traditional"], "categories": [["onstage"]]}`). Khi cập nhật, máy đã cài chỉ đổi những bài còn giữ đúng giá trị cũ; bài người dùng đã tự sửa thì giữ nguyên. Có thể chuyển file sang thư mục khác (`classic/` ↔ `modern/`), dự án sẽ tự trỏ sang vị trí mới.
 - **Không bao giờ đổi `uid` của bài đã phát hành.** Muốn thay bản ghi âm khác thì tạo bài mới với `uid` mới; bài cũ trong các dự án vẫn giữ nguyên.
 - Khi người dùng cài bản mới: chỉ bài mặc định **còn thiếu** được thêm vào; bài người dùng đã sửa tên/danh mục/yêu thích hoặc đã xóa được tôn trọng; nhạc người dùng tự thêm, dự án, cài đặt giữ nguyên; đường dẫn tự cập nhật nếu thư mục cài đặt thay đổi.
 - Phần mềm tự sao lưu CSDL trước khi nâng cấp cấu trúc dữ liệu (`Backups/kimchi-<thời gian>-before-upgrade-v<n>.sqlite`).

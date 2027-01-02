@@ -149,78 +149,133 @@
     },
     {
       "uid": "kea.classic.moi-dai-bieu-len-san-khau-1.v1",
-      "file": "classic/moi-dai-bieu-len-san-khau-1.mp3",
+      "file": "modern/moi-dai-bieu-len-san-khau-1.mp3",
       "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU1.mp3",
-      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 01",
-      "group": "traditional",
+      "title": "Nhạc mời đại biểu lên sân khấu – Hiện đại 01",
+      "group": "modern",
       "categories": [
-        "onstage"
+        "onstage",
+        "honors",
+        "gifts"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc mời đại biểu lên sân khấu – Cổ điển 01"
+        ],
+        "group": [
+          "traditional"
+        ],
+        "categories": [
+          [
+            "onstage"
+          ]
+        ]
+      },
       "sha256": "d193707282bf4c38c01aabbb890e78b7fd52432cf4882ee3d6e7f7d102a86a5e",
       "size": 3242362,
       "duration": 81.031837
     },
     {
       "uid": "kea.classic.moi-dai-bieu-len-san-khau-2.v1",
-      "file": "classic/moi-dai-bieu-len-san-khau-2.mp3",
+      "file": "modern/moi-dai-bieu-len-san-khau-2.mp3",
       "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU2.mp3",
-      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 02",
-      "group": "traditional",
+      "title": "Nhạc mời đại biểu lên sân khấu – Hiện đại 02",
+      "group": "modern",
       "categories": [
         "onstage"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc mời đại biểu lên sân khấu – Cổ điển 02"
+        ],
+        "group": [
+          "traditional"
+        ]
+      },
       "sha256": "1497a6f7913c4f849bf2efefe6b55648a7be6905738e34c90cc836ef4826cbe6",
       "size": 3843178,
       "duration": 96.052245
     },
     {
       "uid": "kea.classic.moi-dai-bieu-len-san-khau-3.v1",
-      "file": "classic/moi-dai-bieu-len-san-khau-3.mp3",
+      "file": "modern/moi-dai-bieu-len-san-khau-3.mp3",
       "original_name": "NHẠC MỜI ĐẠI BIỂU LÊN SÂN KHẤU3.mp3",
-      "title": "Nhạc mời đại biểu lên sân khấu – Cổ điển 03",
-      "group": "traditional",
+      "title": "Nhạc mời đại biểu lên sân khấu – Hiện đại 03",
+      "group": "modern",
       "categories": [
         "onstage"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc mời đại biểu lên sân khấu – Cổ điển 03"
+        ],
+        "group": [
+          "traditional"
+        ]
+      },
       "sha256": "c1aff59242b4947d6da3be0b0e0e4c770c62cb71b1fbb9ab3e54b65b5d2a7884",
       "size": 3602852,
       "duration": 90.044082
     },
     {
       "uid": "kea.classic.gioi-thieu-dai-bieu-2.v1",
-      "file": "classic/gioi-thieu-dai-bieu-2.mp3",
+      "file": "modern/gioi-thieu-dai-bieu-2.mp3",
       "original_name": "NHẠC GIỚI THIỆU ĐẠI BIỂU.mp3",
-      "title": "Nhạc giới thiệu đại biểu – Cổ điển 02",
-      "group": "traditional",
+      "title": "Nhạc giới thiệu đại biểu – Hiện đại 01",
+      "group": "modern",
       "categories": [
         "intro"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc giới thiệu đại biểu – Cổ điển 02"
+        ],
+        "group": [
+          "traditional"
+        ]
+      },
       "sha256": "dfc8a90e95d88338037dd55dfdbe5fd4e09cd7c61b4f265a4656f46b96455eca",
       "size": 2032370,
       "duration": 50.782041
     },
     {
       "uid": "kea.classic.mc-ra-san-khau-sau-tiet-muc.v1",
-      "file": "classic/mc-ra-san-khau-sau-tiet-muc.mp3",
+      "file": "modern/mc-ra-san-khau-sau-tiet-muc.mp3",
       "original_name": "Nhac MC ra sân khấu khi két thúc tiết mục biêu diễn.mp3",
-      "title": "Nhạc MC ra sân khấu sau tiết mục biểu diễn – Cổ điển 01",
-      "group": "traditional",
+      "title": "Nhạc MC ra sân khấu sau tiết mục biểu diễn – Hiện đại 01",
+      "group": "modern",
       "categories": [
         "mc"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc MC ra sân khấu sau tiết mục biểu diễn – Cổ điển 01"
+        ],
+        "group": [
+          "traditional"
+        ]
+      },
       "sha256": "97193e6f502a94a495869bc053462ef577802404e0e54452f507937705cad22f",
       "size": 2907241,
       "duration": 90.723281
     },
     {
       "uid": "kea.classic.key-moment-cuoi.v1",
-      "file": "classic/key-moment-cuoi.mp3",
+      "file": "modern/key-moment-cuoi.mp3",
       "original_name": "Nhạc Keyoment cuối.mp3",
-      "title": "Nhạc Key Moment cuối chương trình – Cổ điển 01",
-      "group": "traditional",
+      "title": "Nhạc Key Moment cuối chương trình – Hiện đại 01",
+      "group": "modern",
       "categories": [
         "keymoment"
       ],
+      "formerly": {
+        "title": [
+          "Nhạc Key Moment cuối chương trình – Cổ điển 01"
+        ],
+        "group": [
+          "traditional"
+        ]
+      },
       "sha256": "58fe7a5bcc25c42d8bf5d72dfcae3324157c4403191c5928bd94efb502da3bba",
       "size": 1242092,
       "duration": 38.687375
@@ -237,6 +292,76 @@
       "sha256": "15c9e64f5b549d864bd7d4ea8eac640481cdc972f84c11a2081a636578e65467",
       "size": 2882707,
       "duration": 180.140408
+    },
+    {
+      "uid": "kea.modern.gioi-thieu-moi-dai-bieu-synth-of-hope.v1",
+      "file": "modern/gioi-thieu-moi-dai-bieu-synth-of-hope.mp3",
+      "original_name": "magnific-synth-of-hope.mp3",
+      "title": "Nhạc giới thiệu, mời đại biểu lên sân khấu – Hiện đại 01",
+      "group": "modern",
+      "categories": [
+        "intro",
+        "onstage"
+      ],
+      "sha256": "29ffc4d18c2ffbb81d000a886bb0a162ff77e418448429f8600e211a3e79a69a",
+      "size": 1980960,
+      "duration": 123.794286
+    },
+    {
+      "uid": "kea.modern.gioi-thieu-moi-dai-bieu-lucid-skies.v1",
+      "file": "modern/gioi-thieu-moi-dai-bieu-lucid-skies.mp3",
+      "original_name": "magnific-lucid-skies.mp3",
+      "title": "Nhạc giới thiệu, mời đại biểu lên sân khấu – Hiện đại 02",
+      "group": "modern",
+      "categories": [
+        "intro",
+        "onstage"
+      ],
+      "sha256": "fe07ea6dce2f3380b495f14ff658f80c60f7da8666347a717ef3503d014b1fb0",
+      "size": 1627785,
+      "duration": 101.720816
+    },
+    {
+      "uid": "kea.modern.gioi-thieu-moi-dai-bieu-innovate-and-inspire.v1",
+      "file": "modern/gioi-thieu-moi-dai-bieu-innovate-and-inspire.mp3",
+      "original_name": "magnific-innovate-and-inspire.mp3",
+      "title": "Nhạc giới thiệu, mời đại biểu lên sân khấu – Hiện đại 03",
+      "group": "modern",
+      "categories": [
+        "intro",
+        "onstage"
+      ],
+      "sha256": "4ea37413343e26d2db37ebadd771e1544b101d91e5961c4bd8ed10f90b81b855",
+      "size": 5762656,
+      "duration": 144.039184
+    },
+    {
+      "uid": "kea.modern.tang-qua-vinh-danh-digital-horizon.v1",
+      "file": "modern/tang-qua-vinh-danh-digital-horizon.mp3",
+      "original_name": "magnific-digital-horizon.mp3",
+      "title": "Nhạc tặng quà, vinh danh – Hiện đại 01",
+      "group": "modern",
+      "categories": [
+        "gifts",
+        "honors"
+      ],
+      "sha256": "7dbf64739d2eafa1f7029ebea13d6e12703e6885d57232e0a8777b3f369273c7",
+      "size": 2007292,
+      "duration": 125.44
+    },
+    {
+      "uid": "kea.modern.trao-hoa-trao-qua-dominion.v1",
+      "file": "modern/trao-hoa-trao-qua-dominion.mp3",
+      "original_name": "magnific-dominion.mp3",
+      "title": "Nhạc trao hoa, trao quà – Hiện đại 01",
+      "group": "modern",
+      "categories": [
+        "flowers",
+        "gifts"
+      ],
+      "sha256": "3fd0475fafb57175cd5bb8cd76b8e1c62c9508b297620edd3344e6d29e317947",
+      "size": 4559978,
+      "duration": 113.972245
     }
   ],
   "templates": [

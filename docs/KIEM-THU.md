@@ -33,7 +33,8 @@ Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 24. Bộ nhạc mẫu: tạo, áp dụng, lưu từ dự án
 25. Chống trùng bằng mã băm, nhập thư mục, gói `.kealib` xuất/nhập
 26. Gói dự án `.keapack` dùng lại nhạc có sẵn trên máy
-27. Nâng cấp từ CSDL phiên bản 1.0 (dữ liệu, danh mục tùy chỉnh, cài đặt được giữ)
+27. Cập nhật phiên bản: bài mặc định được chuyển nhóm/đổi tên/đổi danh mục và đổi vị trí file đúng, nhưng tên và danh mục người dùng đã sửa được giữ; dự án trỏ đúng file mới
+28. Nâng cấp từ CSDL phiên bản 1.0 (dữ liệu, danh mục tùy chỉnh, cài đặt được giữ)
 
 ## Kiểm thử đầu-cuối — `npm run test:e2e` (tests/e2e/run.mjs)
 
@@ -56,7 +57,7 @@ Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 15. Show Mode khóa chỉnh sửa
 16. Kiểm tra trước sự kiện
 17. Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị
-18. Thư viện mặc định: 17 bài Cổ điển + 1 bài Hiện đại, lọc theo tab, yêu thích
+18. Thư viện mặc định: 11 bài Cổ điển + 12 bài Hiện đại, lọc theo tab, yêu thích
 19. Tạo dự án mới từ bộ nhạc mẫu
 20. + THÊM NHẠC TỪ THƯ VIỆN: chọn nhiều, thêm cuối, chèn, kéo thả — không tự phát
 21. Bộ nhạc mẫu: lưu từ dự án, mở trình quản lý
@@ -67,15 +68,15 @@ Thư viện nhạc (1.1.0, tests/unit/library.test.ts):
 
 Ảnh chụp màn hình lưu ở `tests/e2e/screenshots/`. Đặt `KEA_APP_EXE` để chạy trên ứng dụng đã đóng gói.
 
-## Kết quả đã chạy (phiên bản 1.3.0, 01/01/2027, Electron 45)
+## Kết quả đã chạy (phiên bản 1.4.0, 02/01/2027, Electron 45)
 
 | Bộ | Đối tượng | Kết quả |
 |---|---|---|
 | TypeScript typecheck | toàn bộ mã | sạch, 0 lỗi |
-| Unit | mã nguồn | **27/27 PASS** |
+| Unit | mã nguồn | **28/28 PASS** |
 | E2E | bản build `dist/` | **25/25 PASS** |
 | E2E | bản đóng gói Linux (`release/linux-unpacked`, AppImage) | **25/25 PASS** |
-| Unit (với FFmpeg LGPL đi kèm) | macOS 15 arm64, macOS 15 Intel, Windows Server 2022 (GitHub Actions) | **27/27 PASS** trên cả 3 |
+| Unit (với FFmpeg LGPL đi kèm) | macOS 15 arm64, macOS 15 Intel, Windows Server 2022 (GitHub Actions) | **28/28 PASS** trên cả 3 |
 | E2E | ứng dụng đóng gói macOS arm64 (từ bản build DMG) | **25/25 PASS** |
 | E2E | ứng dụng đóng gói macOS Intel x64 | **25/25 PASS** |
 | E2E | ứng dụng đóng gói Windows x64 (win-unpacked, cùng nội dung với bộ cài NSIS) | **25/25 PASS** |

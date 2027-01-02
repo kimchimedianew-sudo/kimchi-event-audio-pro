@@ -15,8 +15,8 @@ Giao diện mặc định tiếng Việt; nút **EN/VI** trên thanh trên cùng
 Từ phiên bản 1.1.0, thư viện có **nhạc mặc định đi kèm bộ cài** (do KIMCHI MEDIA cung cấp), dùng chung cho mọi dự án, chạy offline.
 
 - **3 tab:** TẤT CẢ / NHẠC CỔ ĐIỂN – CLASSIC EVENT MUSIC / NHẠC HIỆN ĐẠI – MODERN EVENT MUSIC. Mỗi bài có nhãn màu Cổ điển/Hiện đại; bài đi kèm bộ cài có thêm nhãn "Mặc định".
-- Nhóm Cổ điển có sẵn 17 bài, tên hiển thị theo mẫu "Nhạc trao hoa – Cổ điển 01"; tên file gốc vẫn được giữ và xem được trong ⋯ → Sửa thông tin. File nhạc gốc **không bị cắt, đổi chất lượng hay sao chép** vào từng dự án.
-- Nhóm Hiện đại có sẵn 1 bài (nhạc nền chờ livestream); bạn có thể thêm nhạc của mình vào nhóm này.
+- Nhóm Cổ điển (nhạc truyền thống, nhạc đại biểu) có sẵn 11 bài, tên hiển thị theo mẫu "Nhạc trao hoa – Cổ điển 01"; tên file gốc vẫn được giữ và xem được trong ⋯ → Sửa thông tin. File nhạc gốc **không bị cắt, đổi chất lượng hay sao chép** vào từng dự án.
+- Nhóm Hiện đại có sẵn 12 bài (mời/giới thiệu đại biểu, trao hoa – trao quà, vinh danh, MC, Key Moment, nhạc chờ livestream); bạn có thể thêm nhạc của mình vào nhóm này.
 - Danh mục theo mục đích (đón khách, tiến vào hội trường, chào cờ – quốc ca, trao hoa, trao quà, trao thưởng, quay số may mắn, chúc mừng sinh nhật, bế mạc… và **"Chờ phân loại"**). Thêm / đổi tên / xóa danh mục tùy ý.
 - Lọc: danh mục, Yêu thích ★, Chưa gán danh mục, phong cách, tâm trạng, BPM, thời lượng; tìm kiếm. Sắp xếp: thứ tự thủ công (kéo thả), tên, thời lượng, mới thêm.
 - Mỗi dòng: ★ yêu thích, 🎧 nghe thử (**Preview Output**, không ra loa sân khấu), ▶ phát Deck A, **+ Dự án** (thêm vào dự án đang mở), ⋯ (sửa thông tin, đổi tên, chuyển Cổ điển ↔ Hiện đại, phát Deck B, lên đầu/xuống cuối, xóa).

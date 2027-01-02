@@ -1,14 +1,14 @@
 # Hướng dẫn cài đặt — KIMCHI EVENT AUDIO PRO
 
-Phiên bản: 1.3.0 · Nhà phát triển: KIMCHI MEDIA
+Phiên bản: 1.4.0 · Nhà phát triển: KIMCHI MEDIA
 
 ## 1. Chọn đúng file cài đặt
 
 | Máy | File | Ghi chú |
 |---|---|---|
-| Mac chip Apple (M1/M2/M3/M4…) | `KimchiEventAudioPro-1.3.0-mac-arm64.dmg` | Xem chip tại menu Apple → Giới thiệu máy Mac → "Chip" |
-| Mac chip Intel | `KimchiEventAudioPro-1.3.0-mac-x64.dmg` | Mục "Bộ xử lý" ghi Intel |
-| Windows 10/11 64-bit | `KimchiEventAudioPro-1.3.0-win-x64.exe` | Bộ cài NSIS, chọn được thư mục cài |
+| Mac chip Apple (M1/M2/M3/M4…) | `KimchiEventAudioPro-1.4.0-mac-arm64.dmg` | Xem chip tại menu Apple → Giới thiệu máy Mac → "Chip" |
+| Mac chip Intel | `KimchiEventAudioPro-1.4.0-mac-x64.dmg` | Mục "Bộ xử lý" ghi Intel |
+| Windows 10/11 64-bit | `KimchiEventAudioPro-1.4.0-win-x64.exe` | Bộ cài NSIS, chọn được thư mục cài |
 
 Các file này do quy trình build tự động (GitHub Actions) tạo ra — xem `BUILD-VA-PHIEN-BAN.md`. Phần mềm không cần Internet, không cần đăng nhập.
 
@@ -26,7 +26,7 @@ Yêu cầu tối thiểu: macOS 11 trở lên hoặc Windows 10 64-bit; RAM 4 GB
 
 ## 3. Cài trên Windows
 
-1. Chạy `KimchiEventAudioPro-1.3.0-win-x64.exe`.
+1. Chạy `KimchiEventAudioPro-1.4.0-win-x64.exe`.
 2. Bản hiện tại **chưa ký số** nên Windows SmartScreen có thể hiện "Windows đã bảo vệ máy tính của bạn": bấm **Thông tin thêm (More info)** → **Vẫn chạy (Run anyway)**.
 3. Chọn ngôn ngữ trình cài đặt, thư mục cài → **Cài đặt**. Có lối tắt trên Desktop và Start Menu.
 4. Gỡ cài đặt: Cài đặt Windows → Ứng dụng → Kimchi Event Audio Pro → Gỡ. Dữ liệu người dùng (dự án, thư viện) **không bị xóa** khi gỡ.
@@ -40,7 +40,7 @@ Không cần gỡ bản cũ. Cài bản mới **đè lên** bản cũ:
 Khi cập nhật:
 - Dự án, thư viện nhạc bạn tự thêm, bộ nhạc mẫu, danh mục và cài đặt **được giữ nguyên**.
 - Trước khi nâng cấp cấu trúc dữ liệu, phần mềm **tự sao lưu** cơ sở dữ liệu vào thư mục `Backups/`.
-- Nhạc mặc định mới (ví dụ 7 bài mới ở bản 1.2.0) được thêm tự động. Bài mặc định bạn đã đổi tên hoặc đã xóa sẽ không bị thay đổi hay thêm lại.
+- Nhạc mặc định mới (ví dụ 5 bài mới ở bản 1.4.0) được thêm tự động. Bài mặc định bạn đã đổi tên hoặc đã xóa sẽ không bị thay đổi hay thêm lại.
 - Không cập nhật phần mềm trong tuần diễn ra sự kiện lớn; hãy chạy thử bản mới trước.
 
 ## 5. Lần chạy đầu tiên
@@ -61,7 +61,7 @@ Khi cập nhật:
 - `kimchi.sqlite` — toàn bộ dữ liệu (ghi nguyên tử, có bản `.prev` dự phòng).
 - `Backups/` — tự sao lưu mỗi lần mở (giữ 30 bản).
 - `logs/app.log` — nhật ký để gửi kỹ thuật khi có sự cố.
-- **Nhạc mặc định** (17 bài Cổ điển, 1 bài Hiện đại) nằm trong thư mục cài đặt của phần mềm, dùng chung cho mọi dự án, không bị sao chép vào từng dự án. Xóa dự án không xóa nhạc trong thư viện.
+- **Nhạc mặc định** (11 bài Cổ điển, 12 bài Hiện đại) nằm trong thư mục cài đặt của phần mềm, dùng chung cho mọi dự án, không bị sao chép vào từng dự án. Xóa dự án không xóa nhạc trong thư viện.
 
 ## 7. Chuyển sang máy dự phòng
 

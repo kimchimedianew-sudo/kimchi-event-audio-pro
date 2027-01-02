@@ -276,21 +276,21 @@ await step('Thư viện, chuyển đổi, cài đặt, lịch sử hiển thị 
   assert.ok(rows >= 3, 'history has rows');
 });
 
-await step('Thư viện mặc định: 17 bài Cổ điển + 1 bài Hiện đại có sẵn, yêu thích', async () => {
+await step('Thư viện mặc định: 11 bài Cổ điển + 12 bài Hiện đại có sẵn, yêu thích', async () => {
   await win.click('[data-testid=nav-library]');
   await win.click('[data-testid=group-tab-traditional]');
   await sleep(300);
   const tracks = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, source: t.source, group: t.style_group, title: t.title, missing: t.file_missing })));
   const builtin = tracks.filter((t) => t.source === 'builtin');
-  assert.equal(builtin.length, 18, 'built-in tracks');
+  assert.equal(builtin.length, 23, 'built-in tracks');
   assert.ok(builtin.every((t) => !t.missing), 'files present');
   const classic = builtin.filter((t) => t.group === 'traditional');
   const modern = builtin.filter((t) => t.group === 'modern');
-  assert.equal(classic.length, 17, 'classic tracks');
-  assert.equal(modern.length, 1, 'modern tracks');
+  assert.equal(classic.length, 11, 'classic tracks');
+  assert.equal(modern.length, 12, 'modern tracks');
   assert.ok(classic.every((t) => / – Cổ điển \d\d$/.test(t.title)) && modern.every((t) => / – Hiện đại \d\d$/.test(t.title)), 'display names');
   const shown = await win.$$eval('tr[data-testid^=track-]', (r) => r.length);
-  assert.ok(shown >= 17, 'classic tab lists the tracks');
+  assert.ok(shown >= 11, 'classic tab lists the tracks');
   await shot('10-library-classic');
   await win.click('[data-testid=group-tab-modern]');
   await win.locator(`tr[data-testid=track-${modern[0].id}]`).waitFor({ timeout: 3000 });
@@ -372,7 +372,7 @@ await step('Nhạc nghi thức: 2 mục Cổ điển/Hiện đại, ô lớn b�
   const tiles = await win.$$eval('[data-testid^=ritual-tile-]', (r) => r.map((x) => Number(x.dataset.testid.slice(12))));
   const state = await win.evaluate(() => window.__kea.state().tracks.map((t) => ({ id: t.id, g: t.style_group })));
   assert.equal(tiles.length, state.filter((x) => x.g === 'traditional').length, 'one tile per classic track');
-  assert.ok(tiles.length >= 17, 'classic tiles');
+  assert.ok(tiles.length >= 11, 'classic tiles');
   const builtinIds = await win.evaluate(() => window.__kea.state().tracks.filter((t) => t.source === 'builtin' && t.style_group === 'traditional').map((t) => t.id));
   const [t1, t2] = tiles.filter((id) => builtinIds.includes(id));
   await win.click(`[data-testid=ritual-tile-${t1}]`);
@@ -391,7 +391,7 @@ await step('Nhạc nghi thức: 2 mục Cổ điển/Hiện đại, ô lớn b�
   await win.click('[data-testid=ritual-group-modern]');
   const modernTiles = await win.$$eval('[data-testid^=ritual-tile-]', (r) => r.length);
   assert.equal(modernTiles, state.filter((x) => x.g === 'modern').length, 'modern tiles');
-  assert.ok(modernTiles >= 1);
+  assert.ok(modernTiles >= 12);
   await win.click('[data-testid=ritual-fade]');
   await waitFor(async () => (await S()).A.status !== 'playing', 15000, 'fade out stops');
 });

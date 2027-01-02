@@ -17,6 +17,11 @@ export interface BuiltinManifest {
   tracks: {
     uid: string; file: string; original_name: string; title: string; group: StyleGroup; categories: string[];
     sha256: string; size: number; duration: number;
+    /**
+     * Earlier released values of a built-in track. When a later version renames, regroups or recategorises it,
+     * an installed copy is updated only if it still has one of these values — edits made by the user are kept.
+     */
+    formerly?: { title?: string[]; group?: StyleGroup[]; categories?: string[][] };
   }[];
   templates: { key: string; name: string; items: string[] }[];
 }
@@ -171,6 +176,26 @@ export class Store {
     return n;
   }
 
+  /** Brings an installed built-in track up to date with a newer manifest, without overriding the user's own edits. */
+  private applyBuiltinChanges(id: number, t: BuiltinManifest['tracks'][number]) {
+    const f = t.formerly!;
+    const cur = this.db.get<{ title: string; style_group: StyleGroup; source: string }>('SELECT title, style_group, source FROM tracks WHERE id=?', [id]);
+    if (!cur || cur.source !== 'builtin') return;
+    if (cur.title !== t.title && f.title?.includes(cur.title)) this.db.run('UPDATE tracks SET title=? WHERE id=?', [t.title, id]);
+    if (cur.style_group !== t.group && f.group?.includes(cur.style_group)) this.db.run('UPDATE tracks SET style_group=? WHERE id=?', [t.group, id]);
+    if (f.categories?.length) {
+      const keyOf = new Map(this.db.all<{ id: number; key: string | null }>('SELECT id, key FROM categories').map((c) => [c.id, c.key]));
+      const ids = this.db.all<{ category_id: number }>('SELECT category_id FROM track_categories WHERE track_id=?', [id]).map((x) => x.category_id);
+      const norm = (keys: (string | null | undefined)[]) => [...keys].map(String).sort().join(',');
+      const curKeys = norm(ids.map((i) => keyOf.get(i)));
+      if (curKeys !== norm(t.categories) && f.categories.some((ks) => norm(ks) === curKeys)) {
+        const next = t.categories.map((k) => this.categoryByKey(k)?.id).filter((x): x is number => !!x);
+        this.db.run('DELETE FROM track_categories WHERE track_id=?', [id]);
+        for (const cid of next) this.db.run('INSERT OR IGNORE INTO track_categories VALUES(?,?)', [id, cid]);
+      }
+    }
+  }
+
   applyBuiltinManifest(m: BuiltinManifest, libDir: string): number {
     if (m.format !== 'kea-builtin-library') return 0;
     let removed: string[] = [];
@@ -191,6 +216,7 @@ export class Store {
               this.db.run(`UPDATE ${table} SET ${col}=? WHERE ${col}=?`, [file, ex.file_path]);
             }
           }
+          if (t.formerly) this.applyBuiltinChanges(ex.id, t);
           continue;
         }
         if (removed.includes(t.uid)) continue;
